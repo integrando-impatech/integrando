@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Hours\ExtensionHours;
 use App\Lessons\AvailableTutors;
 use App\Lessons\CancelLesson;
 use App\Lessons\OpenSlots;
 use App\Lessons\SlotTimes;
+use App\Lessons\SubjectNumbers;
 use App\Models\AvailabilitySlot;
 use App\Models\Lesson;
 use App\Models\Subject;
@@ -28,6 +30,10 @@ class TutorController
         $tutor = $request->user();
 
         return Inertia::render('Tutor', [
+            'hours' => [
+                'total' => ExtensionHours::of($tutor, null, today())['hours'],
+                'until' => today()->subDay()->toDateString(),
+            ],
             'subjects' => Subject::choices(),
             'teaching' => ['topicIds' => $tutor->topics()->active()->pluck('topics.id'), 'meetLink' => $tutor->meet_link],
             'openingWindow' => ['from' => SlotTimes::firstDay()->toDateString(), 'until' => SlotTimes::lastDay()->toDateString()],
@@ -35,6 +41,7 @@ class TutorController
             'slots' => $this->slots($tutor),
             'otherTutors' => AvailableTutors::byDay(except: $tutor),
             'lessons' => $this->lessons($tutor),
+            'subjectNumbers' => SubjectNumbers::all(),
         ]);
     }
 

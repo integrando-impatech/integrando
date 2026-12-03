@@ -22,7 +22,7 @@ class LessonCancelled extends Notice
             heading: 'Uma aula foi cancelada',
             paragraphs: ["Olá, {$recipient->firstName()}. {$who} esta aula:"],
             details: [
-                ...($forStudent ? ['Tutor' => $lesson->slot->tutor->name] : ['Aluno' => $lesson->student->name]),
+                ...($forStudent ? ['Tutor' => $lesson->slot->tutor->name] : ['Aluno' => $lesson->student->name ?? 'Conta removida']),
                 ...$lesson->details(),
             ],
             button: $forStudent ? ['Marcar outra aula', route('student')] : ['Ver meus horários', route('tutor')],

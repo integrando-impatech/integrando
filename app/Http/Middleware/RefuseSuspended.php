@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A suspension ends the open sessions of the person at once.
+ * A suspended person can't continue in an open session.
  */
 class RefuseSuspended
 {

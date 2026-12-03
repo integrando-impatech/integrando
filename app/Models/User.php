@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Hidden(['password'])]
@@ -85,6 +86,11 @@ class User extends Authenticatable
     public function isConfirmed(): bool
     {
         return $this->email_verified_at !== null;
+    }
+
+    public function endSessions(): void
+    {
+        DB::table('sessions')->where('user_id', $this->id)->delete();
     }
 
     /** The education in the shape that the pages receive. */

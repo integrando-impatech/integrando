@@ -54,6 +54,17 @@ class AccessTest extends TestCase
         'POST solicitacoes/{id}/aceitar' => ['tutor'],
 
         'GET admin' => ['admin'],
+        'GET admin/aulas' => ['admin'],
+        'DELETE admin/aulas/{id}' => ['admin'],
+        'GET admin/horas' => ['admin'],
+        'GET admin/tutores/{id}' => ['admin'],
+        'GET admin/contas' => ['admin'],
+        'PUT admin/contas/{id}/senha' => ['admin'],
+        'PUT admin/contas/{id}/suspensao' => ['admin'],
+        'DELETE admin/contas/{id}/suspensao' => ['admin'],
+        'DELETE admin/contas/{id}' => ['admin'],
+        'GET admin/novo-tutor' => ['admin'],
+        'POST admin/novo-tutor' => ['admin'],
     ];
 
     public function test_the_list_has_every_address(): void

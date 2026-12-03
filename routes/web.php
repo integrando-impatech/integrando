@@ -2,15 +2,18 @@
 
 use App\Http\Controllers\Accounts\ConfirmEmailController;
 use App\Http\Controllers\Accounts\LoginController;
+use App\Http\Controllers\Accounts\ManageAccountsController;
 use App\Http\Controllers\Accounts\MyDataController;
+use App\Http\Controllers\Accounts\NewTutorController;
 use App\Http\Controllers\Accounts\PasswordController;
 use App\Http\Controllers\Accounts\SignUpController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HoursController;
 use App\Http\Controllers\LessonRequestController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TutorController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/linha-do-tempo', [HomeController::class, 'timeline'])->name('timeline');
@@ -57,7 +60,18 @@ Route::middleware(['auth', 'role:tutor'])->group(function () {
 Route::get('/solicitacoes', [LessonRequestController::class, 'index'])->middleware(['auth', 'role:tutor,admin']);
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin', fn () => Inertia::render('Admin/Dashboard'))->name('admin');
+    Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin');
+    Route::get('/admin/aulas', [AdminController::class, 'lessons']);
+    Route::delete('/admin/aulas/{id}', [AdminController::class, 'cancelLesson'])->whereNumber('id');
+    Route::get('/admin/horas', [HoursController::class, 'report'])->name('hours-report');
+    Route::get('/admin/tutores/{id}', [HoursController::class, 'tutor'])->whereNumber('id');
+    Route::get('/admin/contas', [ManageAccountsController::class, 'index'])->name('accounts');
+    Route::put('/admin/contas/{id}/senha', [ManageAccountsController::class, 'setPassword'])->whereNumber('id');
+    Route::put('/admin/contas/{id}/suspensao', [ManageAccountsController::class, 'suspend'])->whereNumber('id');
+    Route::delete('/admin/contas/{id}/suspensao', [ManageAccountsController::class, 'liftSuspension'])->whereNumber('id');
+    Route::delete('/admin/contas/{id}', [ManageAccountsController::class, 'remove'])->whereNumber('id');
+    Route::get('/admin/novo-tutor', [NewTutorController::class, 'show']);
+    Route::post('/admin/novo-tutor', [NewTutorController::class, 'create']);
 });
 
 // An unknown address also goes through the session, so that its error page knows who is logged in.

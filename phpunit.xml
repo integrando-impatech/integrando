@@ -27,6 +27,8 @@
         <env name="APP_DEBUG" value="false" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
         <env name="DB_DATABASE" value="integrando_test" force="true"/>
+        <!-- Staging uses a prefix, and an SQL expression that ignores it fails only there. -->
+        <env name="DB_PREFIX" value="test_" force="true"/>
         <env name="LOG_CHANNEL" value="null" force="true"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
     </php>

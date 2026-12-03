@@ -98,7 +98,7 @@ export type ForgotPasswordForm = { email: string };
 
 export type ResetPasswordData = { link: LinkState; email: string | null };
 
-export type ResetPasswordForm = { password: string };
+export type ResetPasswordForm = { password: string; password_confirmation: string };
 
 export type MyDataData = {
     account: Education & { name: string; email: string; phone: string | null; state: string; city: string };
@@ -108,7 +108,7 @@ export type MyDataData = {
 
 export type MyDataForm = AccountFields;
 
-export type PasswordForm = { current_password: string; password: string };
+export type PasswordForm = { current_password: string; password: string; password_confirmation: string };
 
 /* Student */
 
@@ -265,6 +265,9 @@ export type NewTutorForm = AccountFields & { email: string };
 
 export type TutorHours = { lessons: number; unusedSlots: number; hours: number };
 
+/** These names appear in the address of the page. */
+export type PeriodForm = { inicio: Day | ''; fim: Day | '' };
+
 export type HoursReportData = {
     /** The period includes the first day and excludes the last one. */
     from: Day;
@@ -274,15 +277,25 @@ export type HoursReportData = {
 
 export type Period = '7' | '30' | '365' | 'inicio';
 
-export type SlotState = 'free' | 'booked' | 'given' | 'unused';
+/** Only a slot that the tutor cancelled, or that someone cancelled after it started, counts nothing. */
+export type SlotState = 'given' | 'unused' | 'cancelled';
 
 export type TutorDetailsData = {
-    tutor: Education & Contact & { id: number; name: string; meetLink: string | null; subjects: SubjectName[] };
+    tutor: Education &
+        Contact & {
+            id: number;
+            name: string;
+            state: string;
+            city: string;
+            meetLink: string | null;
+            teaching: (SubjectName & { topics: string[] })[];
+        };
     period: Period;
-    from: Day;
+    /** Empty for the period since the start of the project. */
+    from: Day | null;
     until: Day;
     hours: TutorHours;
-    slots: { id: number; startsAt: Moment; endsAt: Moment; state: SlotState }[];
+    slots: { id: number; startsAt: Moment; endsAt: Moment; state: SlotState; hours: number }[];
     lessons: {
         id: number;
         student: string | null;
