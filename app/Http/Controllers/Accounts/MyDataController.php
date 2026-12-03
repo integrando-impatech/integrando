@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Accounts;
 use App\Enums\Role;
 use App\Http\Requests\MyDataRequest;
 use App\Models\User;
+use App\Support\Flash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,7 +33,7 @@ class MyDataController
     public function update(MyDataRequest $request): RedirectResponse
     {
         $request->user()->update($request->personalData());
-        Inertia::flash('message', ['type' => 'success', 'text' => 'Seus dados foram salvos.']);
+        Flash::success('Seus dados foram salvos.');
 
         return back();
     }
@@ -45,7 +46,7 @@ class MyDataController
         )['password'];
 
         $request->user()->update(['password' => $password]);
-        Inertia::flash('message', ['type' => 'success', 'text' => 'Sua senha foi alterada.']);
+        Flash::success('Sua senha foi alterada.');
 
         return back();
     }

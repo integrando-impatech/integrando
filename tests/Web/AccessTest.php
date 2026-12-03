@@ -40,8 +40,18 @@ class AccessTest extends TestCase
         'PUT meus-dados/senha' => self::PEOPLE,
 
         'GET aluno' => ['student'],
+        'POST aluno/aulas' => ['student'],
+        'DELETE aluno/aulas/{id}' => ['student'],
+        'POST aluno/solicitacoes' => ['student'],
+        'DELETE aluno/solicitacoes/{id}' => ['student'],
 
         'GET tutor' => ['tutor'],
+        'PUT tutor/ensino' => ['tutor'],
+        'PUT tutor/horarios' => ['tutor'],
+        'DELETE tutor/horarios/{id}' => ['tutor'],
+        'DELETE tutor/aulas/{id}' => ['tutor'],
+        'GET solicitacoes' => ['tutor', 'admin'],
+        'POST solicitacoes/{id}/aceitar' => ['tutor'],
 
         'GET admin' => ['admin'],
     ];
@@ -88,7 +98,7 @@ class AccessTest extends TestCase
         }
 
         [$method, $path] = explode(' ', $address);
-        $response = $this->call($method, '/'.ltrim($path, '/'));
+        $response = $this->call($method, '/'.str_replace('{id}', '1', ltrim($path, '/')));
 
         return match (true) {
             $response->status() === 403 => 'no',

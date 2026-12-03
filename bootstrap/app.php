@@ -5,6 +5,8 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HideFromSearchEngines;
 use App\Http\Middleware\RefuseSuspended;
 use App\Http\Middleware\RequireRole;
+use App\Lessons\RuleBroken;
+use App\Support\Flash;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,6 +29,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => route($request->user()->role->home()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontReport(RuleBroken::class);
+        $exceptions->render(function (RuleBroken $refusal) {
+            Flash::error($refusal->getMessage());
+
+            return back();
+        });
+
         Inertia::handleExceptionsUsing(function (ExceptionResponse $error) {
             $status = $error->statusCode();
             $showsDetails = $status === 500 && config('app.debug');

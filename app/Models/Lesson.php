@@ -44,6 +44,17 @@ class Lesson extends Model
         return $this->belongsTo(Topic::class);
     }
 
+    /** The subject, the topic and the time, as the emails show them. */
+    public function details(): array
+    {
+        return [
+            'Matéria' => $this->subject->name,
+            'Conteúdo' => $this->topic?->name ?? 'Livre',
+            'Data' => $this->slot->starts_at->translatedFormat('l, j \\d\\e F \\d\\e Y'),
+            'Horário' => $this->slot->starts_at->format('H\hi').' às '.$this->slot->ends_at->format('H\hi'),
+        ];
+    }
+
     #[Scope]
     protected function active(Builder $query): void
     {

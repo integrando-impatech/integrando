@@ -50,6 +50,30 @@ class AvailabilitySlot extends Model
         $query->whereDoesntHave('activeLesson');
     }
 
+    /** Slots of the tutors who can give a lesson about this topic. */
+    #[Scope]
+    protected function offering(Builder $query, Topic $topic): void
+    {
+        $query->whereHas('tutor', fn (Builder $tutor) => $tutor
+            ->notSuspended()
+            ->whereHas('topics', fn (Builder $topics) => $topics->whereKey($topic->id)));
+    }
+
+    #[Scope]
+    protected function overlapping(Builder $query, self $other): void
+    {
+        $query->where('starts_at', '<', $other->ends_at)->where('ends_at', '>', $other->starts_at);
+    }
+
+    /** The start and the end in the shape that the pages receive. */
+    public function times(): array
+    {
+        return [
+            'startsAt' => $this->starts_at->toIso8601String(),
+            'endsAt' => $this->ends_at->toIso8601String(),
+        ];
+    }
+
     public function isFree(): bool
     {
         return ! $this->activeLesson()->exists();

@@ -97,6 +97,16 @@ class User extends Authenticatable
         ];
     }
 
+    /** The education as the emails show it. */
+    public function educationText(): string
+    {
+        return implode(', ', array_filter([
+            $this->education_level->label(),
+            $this->course,
+            $this->school_year ? "{$this->school_year} ano" : null,
+        ]));
+    }
+
     public function firstName(): string
     {
         return Str::before(trim($this->name), ' ');

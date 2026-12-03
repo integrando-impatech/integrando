@@ -5,6 +5,7 @@ namespace Tests\Commands;
 use App\Mail\AccessLinkEmail;
 use App\Mail\Message;
 use App\Mail\Notice;
+use App\Mail\ResetPassword;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -12,22 +13,21 @@ use RuntimeException;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
-use Symfony\Component\Mime\Email as SymfonyEmail;
 use Symfony\Component\Mime\RawMessage;
+use Tests\Support\Mailbox;
 use Tests\TestCase;
 
 class EmailTest extends TestCase
 {
+    use Mailbox;
+
     public function test_a_command_sends_a_sample_through_the_queue(): void
     {
         $this->artisan('mail:sample', ['address' => 'maintainer@example.com'])->assertSuccessful();
 
-        $this->assertSame([], $this->sent());
+        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
 
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0]);
-
-        [$email] = $this->sent();
-        $this->assertSame('maintainer@example.com', $email->getTo()[0]->getAddress());
+        $email = $this->newEmailTo('maintainer@example.com');
 
         foreach ([$email->getHtmlBody(), $email->getTextBody()] as $body) {
             $this->assertStringContainsString('Este é um e-mail de teste', $body);
@@ -64,7 +64,7 @@ class EmailTest extends TestCase
         Mail::to('someone@gmail.com')->sendNow($this->notice());
         Mail::to('someone@gmail.com')->sendNow($this->accessLink());
 
-        [$notice, $accessLink] = $this->sent();
+        [$notice, $accessLink] = $this->newEmails();
         $this->assertSame('project@example.com', $notice->getBcc()[0]->getAddress());
         $this->assertSame([], $accessLink->getBcc());
     }
@@ -85,7 +85,7 @@ class EmailTest extends TestCase
 
         Mail::to('someone@gmail.com')->cc('other@gmail.com')->sendNow($this->notice());
 
-        [$email] = $this->sent();
+        [$email] = $this->newEmails();
         $this->assertSame(['staging@example.com'], array_map(fn ($address) => $address->getAddress(), $email->getTo()));
         $this->assertSame([[], []], [$email->getCc(), $email->getBcc()]);
     }
@@ -94,36 +94,21 @@ class EmailTest extends TestCase
     {
         Mail::to('someone@gmail.com')->sendNow($this->notice('<b>Ana</b> <script>alert(1)</script>'));
 
-        [$email] = $this->sent();
+        [$email] = $this->newEmails();
         $this->assertStringNotContainsString('<b>Ana', $email->getHtmlBody());
         $this->assertStringNotContainsString('<script>', $email->getHtmlBody());
         $this->assertStringContainsString('&lt;b&gt;Ana&lt;/b&gt;', $email->getHtmlBody());
         $this->assertStringContainsString('<b>Ana</b>', $email->getTextBody());
     }
 
-    /** @return list<SymfonyEmail> */
-    private function sent(): array
-    {
-        return Mail::mailer()->getSymfonyTransport()->messages()
-            ->map(fn (SentMessage $message) => $message->getOriginalMessage())->all();
-    }
-
     private function notice(string $text = 'A text'): Notice
     {
-        return new class($text) extends Notice
-        {
-            public function __construct(private string $text) {}
-
-            protected function message(): Message
-            {
-                return new Message($this->text, $this->text, [$this->text], [$this->text => $this->text]);
-            }
-        };
+        return new class(new Message($text, $text, [$text], [$text => $text])) extends Notice {};
     }
 
     private function accessLink(): AccessLinkEmail
     {
-        return new TestAccessLink('https://integrando.test/secret-link');
+        return new ResetPassword('https://integrando.test/secret-link');
     }
 
     private function breakTheMailServer(): void
@@ -141,13 +126,5 @@ class EmailTest extends TestCase
             }
         });
         config(['mail.default' => 'broken', 'mail.mailers.broken' => ['transport' => 'broken']]);
-    }
-}
-
-class TestAccessLink extends AccessLinkEmail
-{
-    protected function message(): Message
-    {
-        return new Message('Link', 'Link', [], button: ['Abrir', $this->link]);
     }
 }

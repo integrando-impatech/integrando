@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Accounts;
 use App\Accounts\AccountLink;
 use App\Accounts\EmailLimit;
 use App\Accounts\SendPasswordLink;
+use App\Support\Flash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -26,10 +27,7 @@ class PasswordController
         EmailLimit::count($email);
         SendPasswordLink::dispatch($email);
 
-        Inertia::flash('message', [
-            'type' => 'success',
-            'text' => 'Se este endereço tem uma conta, ele recebe um link para escolher uma nova senha em alguns minutos.',
-        ]);
+        Flash::success('Se este endereço tem uma conta, ele recebe um link para escolher uma nova senha em alguns minutos.');
 
         return redirect()->route('forgot-password');
     }
@@ -54,7 +52,7 @@ class PasswordController
 
         // Only the owner of the address receives the link, so using it also confirms the address.
         $user->update(['password' => $password, 'email_verified_at' => $user->email_verified_at ?? now()]);
-        Inertia::flash('message', ['type' => 'success', 'text' => 'Senha alterada. Agora você já pode entrar.']);
+        Flash::success('Senha alterada. Agora você já pode entrar.');
 
         return redirect()->route('login');
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Accounts;
 use App\Accounts\AccountLink;
 use App\Accounts\EmailLimit;
 use App\Accounts\SendConfirmationLink;
+use App\Support\Flash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -28,7 +29,7 @@ class ConfirmEmailController
         }
 
         $user->update(['email_verified_at' => now()]);
-        Inertia::flash('message', ['type' => 'success', 'text' => 'E-mail confirmado! Agora você já pode entrar.']);
+        Flash::success('E-mail confirmado! Agora você já pode entrar.');
 
         return redirect()->route('login');
     }
@@ -39,10 +40,7 @@ class ConfirmEmailController
         EmailLimit::count($email);
         SendConfirmationLink::dispatch($email);
 
-        Inertia::flash('message', [
-            'type' => 'success',
-            'text' => 'Se este endereço espera uma confirmação, ele recebe um novo e-mail em alguns minutos.',
-        ]);
+        Flash::success('Se este endereço espera uma confirmação, ele recebe um novo e-mail em alguns minutos.');
 
         return redirect()->route('confirm-email');
     }

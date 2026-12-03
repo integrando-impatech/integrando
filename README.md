@@ -92,4 +92,11 @@ Every pull request runs these commands.
 | `npm run build` | The build. |
 | `composer audit` and `npm audit` | Known vulnerabilities. |
 
+One more check needs a running site that answers several requests at the same time. It sends 20 bookings of one slot and expects one lesson. It creates its own accounts and removes them.
+
+```sh
+PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload
+php artisan check:bookings
+```
+
 The tests use two entry points. [tests/Web](tests/Web) sends requests as a visitor, a student, a tutor or an admin, and checks the page data, the records and the emails. [tests/Commands](tests/Commands) runs a command and checks the records and what it printed. [HomeTest](tests/Web/HomeTest.php) and [ImportTest](tests/Commands/ImportTest.php) are examples to copy.

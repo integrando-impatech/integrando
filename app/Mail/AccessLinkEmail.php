@@ -10,8 +10,6 @@ use Illuminate\Contracts\Queue\ShouldBeEncrypted;
  */
 abstract class AccessLinkEmail extends Email implements ShouldBeEncrypted
 {
-    public function __construct(protected string $link) {}
-
     protected function hiddenCopy(): array
     {
         return [];

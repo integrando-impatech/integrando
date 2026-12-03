@@ -6,6 +6,9 @@ use App\Http\Controllers\Accounts\MyDataController;
 use App\Http\Controllers\Accounts\PasswordController;
 use App\Http\Controllers\Accounts\SignUpController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LessonRequestController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TutorController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -35,12 +38,23 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'role:student'])->group(function () {
-    Route::get('/aluno', fn () => Inertia::render('Student'))->name('student');
+    Route::get('/aluno', [StudentController::class, 'show'])->name('student');
+    Route::post('/aluno/aulas', [StudentController::class, 'bookLesson']);
+    Route::delete('/aluno/aulas/{id}', [StudentController::class, 'cancelLesson'])->whereNumber('id');
+    Route::post('/aluno/solicitacoes', [StudentController::class, 'sendLessonRequest']);
+    Route::delete('/aluno/solicitacoes/{id}', [StudentController::class, 'cancelLessonRequest'])->whereNumber('id');
 });
 
 Route::middleware(['auth', 'role:tutor'])->group(function () {
-    Route::get('/tutor', fn () => Inertia::render('Tutor'))->name('tutor');
+    Route::get('/tutor', [TutorController::class, 'show'])->name('tutor');
+    Route::put('/tutor/ensino', [TutorController::class, 'saveTeaching']);
+    Route::put('/tutor/horarios', [TutorController::class, 'openSlots']);
+    Route::delete('/tutor/horarios/{id}', [TutorController::class, 'removeSlot'])->whereNumber('id');
+    Route::delete('/tutor/aulas/{id}', [TutorController::class, 'cancelLesson'])->whereNumber('id');
+    Route::post('/solicitacoes/{id}/aceitar', [LessonRequestController::class, 'accept'])->whereNumber('id');
 });
+
+Route::get('/solicitacoes', [LessonRequestController::class, 'index'])->middleware(['auth', 'role:tutor,admin']);
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin', fn () => Inertia::render('Admin/Dashboard'))->name('admin');
