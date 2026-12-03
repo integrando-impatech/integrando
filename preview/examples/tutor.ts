@@ -146,6 +146,12 @@ export const tutorPages = [
                 },
                 press: ['Salvar Matérias e Link'],
             },
+            'errors in the availability slots': {
+                data: full,
+                errors: { times: 'Escolha apenas os horários da lista.' },
+                // The first button is the first day on which the tutor can open slots.
+                press: [String(Number(full.slotWindow.from.slice(8))), 'Salvar Horários'],
+            },
         },
     }),
     page<LessonRequestsData, AcceptLessonRequestForm>({

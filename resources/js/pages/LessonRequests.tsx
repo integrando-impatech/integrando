@@ -1,10 +1,10 @@
-import { faCalendarDay, faClock, faComment, faGraduationCap, faInbox, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faGraduationCap, faInbox, faUser } from '@fortawesome/free-solid-svg-icons';
 
 import { AcceptRequest } from '../components/AcceptRequest';
 import { SiteLayout } from '../components/Layouts';
 import { CardGrid, Detail, EmptyState, LessonCard } from '../components/LessonCard';
+import { LessonRequestDetails } from '../components/LessonRequestDetails';
 import { PageBanner, Section } from '../components/Titles';
-import { formatDate, formatWish } from '../dates';
 import { formatEducation } from '../education';
 import type { LessonRequestsData, PendingLessonRequest } from '../types/pages';
 
@@ -60,17 +60,7 @@ function Request({ request, freeSlots }: Pick<LessonRequestsData, 'freeSlots'> &
             <Detail icon={faGraduationCap} label="Formação">
                 {formatEducation(request.student)}
             </Detail>
-            <Detail icon={faClock} label="Preferência">
-                {formatWish(request)}
-            </Detail>
-            <Detail icon={faCalendarDay} label="Data da solicitação">
-                Enviada em {formatDate(request.createdAt)}
-            </Detail>
-            {request.note && (
-                <Detail icon={faComment} label="Observação">
-                    {request.note}
-                </Detail>
-            )}
+            <LessonRequestDetails request={request} />
         </LessonCard>
     );
 }

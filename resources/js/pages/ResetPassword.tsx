@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { TextField } from '../components/Field';
 import { Form } from '../components/Form';
 import { AccountLayout } from '../components/Layouts';
+import { NewPasswordFields } from '../components/NewPasswordFields';
 import { goToFirstError } from '../forms';
 import { routes } from '../routes';
 import type { ResetPasswordData, ResetPasswordForm } from '../types/pages';
@@ -20,25 +21,7 @@ export default function ResetPassword({ link, email }: ResetPasswordData) {
                 <Form onSubmit={() => form.post(url, { onError: goToFirstError })}>
                     {/* With the address, a password manager knows which account changes. */}
                     <TextField label="E-mail" type="email" value={email ?? ''} autoComplete="username" readOnly />
-                    <TextField
-                        label="Nova senha"
-                        type="password"
-                        value={form.data.password}
-                        error={form.errors.password}
-                        hint="A senha deve ter pelo menos 8 caracteres."
-                        onChange={(password) => form.setData('password', password)}
-                        autoComplete="new-password"
-                        required
-                    />
-                    <TextField
-                        label="Repita a nova senha"
-                        type="password"
-                        value={form.data.password_confirmation}
-                        error={form.errors.password_confirmation}
-                        onChange={(password) => form.setData('password_confirmation', password)}
-                        autoComplete="new-password"
-                        required
-                    />
+                    <NewPasswordFields values={form.data} errors={form.errors} onChange={form.setData} />
                     <div className="flex justify-center pt-2">
                         <Button type="submit" icon={faFloppyDisk} loading={form.processing}>
                             Salvar a nova senha

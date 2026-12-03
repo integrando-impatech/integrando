@@ -6,6 +6,7 @@ import { Card, NumberCard } from '../components/Card';
 import { TextField } from '../components/Field';
 import { Form } from '../components/Form';
 import { SiteLayout } from '../components/Layouts';
+import { NewPasswordFields } from '../components/NewPasswordFields';
 import { PersonFields, PlaceAndEducationFields } from '../components/PersonalFields';
 import { PageBanner } from '../components/Titles';
 import { formatPhone } from '../education';
@@ -100,25 +101,7 @@ function NewPasswordForm() {
                 autoComplete="current-password"
                 required
             />
-            <TextField
-                label="Nova senha"
-                type="password"
-                value={form.data.password}
-                error={form.errors.password}
-                hint="A senha deve ter pelo menos 8 caracteres."
-                onChange={(password) => form.setData('password', password)}
-                autoComplete="new-password"
-                required
-            />
-            <TextField
-                label="Repita a nova senha"
-                type="password"
-                value={form.data.password_confirmation}
-                error={form.errors.password_confirmation}
-                onChange={(password) => form.setData('password_confirmation', password)}
-                autoComplete="new-password"
-                required
-            />
+            <NewPasswordFields values={form.data} errors={form.errors} onChange={form.setData} />
             <Button type="submit" icon={faFloppyDisk} loading={form.processing}>
                 Alterar a senha
             </Button>

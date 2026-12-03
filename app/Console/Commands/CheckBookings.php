@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\EducationLevel;
 use App\Enums\Role;
 use App\Lessons\BookLesson;
 use App\Models\AvailabilitySlot;
@@ -104,7 +105,7 @@ class CheckBookings extends Command
             'email' => "{$this->mark}-{$name}@example.com",
             'password' => $this->password,
             'email_verified_at' => now(),
-            'education_level' => 'high_school',
+            'education_level' => EducationLevel::HighSchool,
             'school_year' => '1º',
             'state' => 'RJ',
             'city' => 'Rio de Janeiro',

@@ -21,7 +21,6 @@ export const routes = {
     confirmEmail: address('/confirmar-email'),
     resendConfirmation: address('/confirmar-email/reenviar'),
     forgotPassword: address('/esqueci-a-senha'),
-    resetPassword: address('/redefinir-senha'),
     myData: address('/meus-dados'),
     myPassword: address('/meus-dados/senha'),
 

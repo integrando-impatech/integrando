@@ -3,7 +3,6 @@ import {
     faCalendarXmark,
     faChalkboardUser,
     faClock,
-    faComment,
     faInbox,
     faPaperPlane,
     faVideo,
@@ -22,9 +21,10 @@ import { ConfirmButton } from '../components/ConfirmButton';
 import { Icon } from '../components/Icon';
 import { SiteLayout } from '../components/Layouts';
 import { CardGrid, Detail, EmptyState, LessonCard } from '../components/LessonCard';
+import { LessonRequestDetails } from '../components/LessonRequestDetails';
 import { LessonRequestForm } from '../components/LessonRequestForm';
 import { PageBanner, Section } from '../components/Titles';
-import { formatDate, formatLongDate, formatTimes, formatWish } from '../dates';
+import { formatLongDate, formatTimes } from '../dates';
 import { routes } from '../routes';
 import type {
     LessonRequestForm as RequestFields,
@@ -192,17 +192,7 @@ function LessonRequest({ request }: { request: StudentLessonRequest }) {
                 )
             }
         >
-            <Detail icon={faClock} label="Preferência">
-                {formatWish(request)}
-            </Detail>
-            <Detail icon={faCalendarDay} label="Data da solicitação">
-                Enviada em {formatDate(request.createdAt)}
-            </Detail>
-            {request.note && (
-                <Detail icon={faComment} label="Observação">
-                    {request.note}
-                </Detail>
-            )}
+            <LessonRequestDetails request={request} />
         </LessonCard>
     );
 }

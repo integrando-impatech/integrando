@@ -1,6 +1,8 @@
 import { faCalendarCheck, faInbox, faPlus, faTrash, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { type ReactNode, useState } from 'react';
 
+import largeStudents from '../resources/images/students-1200.webp';
+import smallStudents from '../resources/images/students-640.webp';
 import { Accordion } from '../resources/js/components/Accordion';
 import { Alert } from '../resources/js/components/Alert';
 import { Badge } from '../resources/js/components/Badge';
@@ -13,17 +15,19 @@ import { ContactDetails } from '../resources/js/components/ContactDetails';
 import { EmailForm } from '../resources/js/components/EmailForm';
 import { Checkbox, Choice, FieldGroup, Select, TextArea, TextField } from '../resources/js/components/Field';
 import { CardGrid, Detail, EmptyState, LessonCard } from '../resources/js/components/LessonCard';
+import { LessonRequestDetails } from '../resources/js/components/LessonRequestDetails';
 import { Modal } from '../resources/js/components/Modal';
+import { NewPasswordFields } from '../resources/js/components/NewPasswordFields';
 import { PdfButton } from '../resources/js/components/PdfButton';
 import { PersonFields, PlaceAndEducationFields } from '../resources/js/components/PersonalFields';
-import { ArrowLink, Highlight, HighlightTitle, Invitation } from '../resources/js/components/Showcase';
+import { ArrowLink, Hero, Highlight, HighlightTitle, Invitation } from '../resources/js/components/Showcase';
 import { SubjectNumbersList } from '../resources/js/components/SubjectNumbersList';
 import { Cell, Table } from '../resources/js/components/Table';
 import { TextLink } from '../resources/js/components/TextLink';
 import { PageBanner, SectionTitle } from '../resources/js/components/Titles';
 import { TutorsCalendar } from '../resources/js/components/TutorsCalendar';
 import type { AccountFields, Day } from '../resources/js/types/pages';
-import { ana, bruno, day, lessonTime, mathematics, subjectNumbers } from './data';
+import { ana, bruno, day, lessonTime, mathematics, moment, subjectNumbers } from './data';
 
 const options = [
     { value: 'a', label: 'Logaritmos' },
@@ -37,6 +41,7 @@ export function Parts() {
     const [checked, setChecked] = useState(true);
     const [modal, setModal] = useState(false);
     const [chosen, setChosen] = useState<Day | ''>(day(4));
+    const [passwords, setPasswords] = useState({ password: '', password_confirmation: '' });
     const [person, setPerson] = useState<AccountFields>({
         name: ana.name,
         phone: '(21) 99999-0000',
@@ -165,7 +170,7 @@ export function Parts() {
                     </div>
                 </Part>
 
-                <Part name="Card, NumberCard, LessonCard and EmptyState">
+                <Part name="Card, NumberCard, LessonCard, LessonRequestDetails and EmptyState">
                     <div className="space-y-6">
                         <div className="grid gap-5 md:grid-cols-2">
                             <Card title="Título do cartão" icon={faUsers}>
@@ -192,6 +197,21 @@ export function Parts() {
                                 <Detail icon={faUsers} label="Tutor">
                                     Com Carla Dias
                                 </Detail>
+                            </LessonCard>
+                            <LessonCard
+                                subject={mathematics}
+                                topic="Trigonometria"
+                                badge={<Badge look="warning">Aguardando tutores</Badge>}
+                            >
+                                <LessonRequestDetails
+                                    request={{
+                                        weekday: 'saturday',
+                                        fromTime: '10:00',
+                                        untilTime: '12:00',
+                                        note: 'Tenho uma prova no fim do mês.',
+                                        createdAt: moment(-2, '18:40'),
+                                    }}
+                                />
                             </LessonCard>
                         </CardGrid>
                         <EmptyState icon={faInbox} title="Nenhuma solicitação pendente">
@@ -243,7 +263,7 @@ export function Parts() {
                                 onChoose={setChosen}
                             />
                         </Use>
-                        <Use name="A tutor chooses a date to open times">
+                        <Use name="A tutor chooses a date to open availability slots">
                             <Calendar
                                 label="Datas para abrir horários"
                                 marks={marks([4], 'seu')}
@@ -312,10 +332,19 @@ export function Parts() {
                     </div>
                 </Part>
 
-                <Part name="EmailForm and PersonalFields">
+                <Part name="EmailForm, NewPasswordFields and PersonalFields">
                     <div className="grid gap-8 lg:grid-cols-2">
                         <Card title="EmailForm">
                             <EmailForm action="/componentes" button="Enviar link" />
+                        </Card>
+                        <Card title="NewPasswordFields">
+                            <div className="space-y-4">
+                                <NewPasswordFields
+                                    values={passwords}
+                                    errors={{ password: 'As senhas não são iguais.' }}
+                                    onChange={(field, password) => setPasswords({ ...passwords, [field]: password })}
+                                />
+                            </div>
                         </Card>
                         <Card title="PersonalFields">
                             <div className="space-y-4">
@@ -341,6 +370,12 @@ export function Parts() {
 
                 <Part name="Showcase">
                     <div className="space-y-6">
+                        <Hero
+                            photo={{ large: largeStudents, small: smallStudents, width: 1200, height: 800 }}
+                            alt="Dois alunos do IMPA Tech conversam e sorriem enquanto estudam com um tablet."
+                        >
+                            <h3 className="text-3xl font-bold">Um título ao lado de uma foto</h3>
+                        </Hero>
                         <HighlightTitle color="mathematics">Título com destaque</HighlightTitle>
                         <p className="text-xl font-bold">
                             Um texto com <Highlight color="computing">destaque</Highlight> colorido.
