@@ -72,7 +72,7 @@ export function BookLesson({
         form.post(routes.bookLesson, {
             onSuccess: (page) => {
                 if (page.flash.message?.type === 'success') {
-                    form.reset();
+                    form.setData({ topic_id: null, starts_at: '', note: '' });
                     setSubjectId(null);
                     setDay('');
                 }

@@ -182,6 +182,29 @@ export const visitorPages = [
         role: 'tutor',
         examples: { full: { data: { account: { ...carla, state: 'SP', city: 'Campinas' }, lessonNumbers: null } } },
     }),
+    page<MyDataData, MyDataForm & PasswordForm>({
+        title: 'My data, as an admin',
+        component: 'MyData',
+        path: '/meus-dados',
+        role: 'admin',
+        examples: {
+            'without place and education': {
+                data: {
+                    account: {
+                        name: 'Elisa Moreira',
+                        email: 'admin@example.com',
+                        phone: null,
+                        state: '',
+                        city: '',
+                        educationLevel: '',
+                        schoolYear: '',
+                        course: null,
+                    },
+                    lessonNumbers: null,
+                },
+            },
+        },
+    }),
     page<ErrorData>({
         title: 'Error page',
         component: 'Error',

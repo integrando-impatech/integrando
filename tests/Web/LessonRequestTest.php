@@ -182,6 +182,18 @@ class LessonRequestTest extends TestCase
         $this->accept($sameSubject, $withoutTopic, $slot)->assertInertiaFlash('message.type', 'success');
     }
 
+    public function test_an_inactive_topic_does_not_count_for_a_request_without_a_topic(): void
+    {
+        $inactive = Topic::factory()->for($this->topic->subject)->inactive()->create();
+        $tutor = User::factory()->tutor($inactive)->create();
+        $request = LessonRequest::factory()->create(['subject_id' => $this->topic->subject_id, 'topic_id' => null]);
+
+        $this->actingAs($tutor)->get('/solicitacoes')
+            ->assertInertia(fn (Page $page) => $page->where('requests.0.canAccept', false));
+        $this->accept($tutor, $request, $this->slot($tutor, '2026-12-12 10:00'))
+            ->assertInertiaFlash('message', ['type' => 'error', 'text' => 'Você não ensina este conteúdo.']);
+    }
+
     public function test_accepting_a_request_books_the_lesson_and_both_people_get_an_email(): void
     {
         $tutor = User::factory()->tutor($this->topic)->create([

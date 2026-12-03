@@ -9,6 +9,8 @@ type Props = {
     errors: Partial<Record<keyof AccountFields, string>>;
     onChange: (values: Partial<AccountFields>) => void;
     levels: Exclude<EducationLevel, ''>[];
+    /** An admin can leave the place and the education empty. */
+    optional?: boolean;
 };
 
 type Cities = Record<string, string[]>;
@@ -28,7 +30,7 @@ function useCities(state: string) {
 const optionsWith = (values: string[], current: string) =>
     (current && !values.includes(current) ? [current, ...values] : values).map((value) => ({ value, label: value }));
 
-export function PersonFields({ values, errors, onChange }: Omit<Props, 'levels'>) {
+export function PersonFields({ values, errors, onChange }: Omit<Props, 'levels' | 'optional'>) {
     return (
         <>
             <TextField
@@ -54,39 +56,40 @@ export function PersonFields({ values, errors, onChange }: Omit<Props, 'levels'>
     );
 }
 
-export function PlaceAndEducationFields({ values, errors, onChange, levels }: Props) {
+export function PlaceAndEducationFields({ values, errors, onChange, levels, optional = false }: Props) {
     const cities = useCities(values.state);
+    const labelOf = (label: string) => (optional ? `${label} (opcional)` : label);
 
     return (
         <>
             <Select
-                label="Estado"
+                label={labelOf('Estado')}
                 value={values.state}
                 error={errors.state}
                 onChange={(state) => onChange({ state, city: '' })}
                 options={Object.entries(states).map(([value, label]) => ({ value, label }))}
                 empty="Selecione o estado"
                 autoComplete="address-level1"
-                required
+                required={!optional}
             />
             <Select
-                label="Município"
+                label={labelOf('Município')}
                 value={values.city}
                 error={errors.city}
                 onChange={(city) => onChange({ city })}
                 options={optionsWith(cities, values.city)}
                 empty={values.state ? 'Selecione o município' : 'Primeiro selecione o estado'}
                 disabled={!values.state}
-                required
+                required={!optional}
             />
             <Select
-                label="Você é"
+                label={labelOf('Você é')}
                 value={values.education_level}
                 error={errors.education_level}
                 onChange={(level) => onChange({ education_level: level, school_year: '', course: '' })}
                 options={levels.map((level) => ({ value: level, label: educationLevels[level] }))}
                 empty="Selecione uma opção"
-                required
+                required={!optional}
             />
             {values.education_level !== '' && values.education_level !== 'high_school' && (
                 <Select

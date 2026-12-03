@@ -1,5 +1,6 @@
 import { faFloppyDisk } from '@fortawesome/free-solid-svg-icons';
 import { useForm } from '@inertiajs/react';
+import { useState } from 'react';
 
 import { dayOf, formatDate, formatLongDate } from '../dates';
 import { errorFor, goToFirstError } from '../forms';
@@ -15,13 +16,14 @@ const timeOf = (slot: TutorSlot) => slot.startsAt.slice(11, 16) as Time;
 /** A tutor picks a day and marks its availability slots. The save also removes the free slots without a mark. */
 export function OpenSlotsForm({ slotWindow, slotTimes, slots }: Pick<TutorData, 'slotWindow' | 'slotTimes' | 'slots'>) {
     const form = useForm<Fields>({ day: '', times: [] });
-    const { day, times } = form.data;
+    // Only the marks that the tutor changed. The others follow the saved slots, which the rest of the page can change.
+    const [changes, setChanges] = useState<Partial<Record<Time, boolean>>>({});
+    const { day } = form.data;
     const slotsOf = (date: Day) => slots.filter((slot) => dayOf(slot.startsAt) === date);
-    const booked = day
-        ? slotsOf(day)
-              .filter((slot) => slot.booked)
-              .map(timeOf)
-        : [];
+    const slotsOfDay = day ? slotsOf(day) : [];
+    const booked = slotsOfDay.filter((slot) => slot.booked).map(timeOf);
+    const free = slotsOfDay.filter((slot) => !slot.booked).map(timeOf);
+    const isMarked = (time: Time) => !booked.includes(time) && (changes[time] ?? free.includes(time));
 
     const marks = new Map(
         slots.map((slot): [Day, DayMark] => {
@@ -35,17 +37,26 @@ export function OpenSlotsForm({ slotWindow, slotTimes, slots }: Pick<TutorData, 
         }),
     );
 
-    const choose = (date: Day) =>
-        form.setData({
-            day: date,
-            times: slotsOf(date)
-                .filter((slot) => !slot.booked)
-                .map(timeOf)
-                .filter((time) => slotTimes.some(({ startsAt }) => startsAt === time)),
+    function choose(date: Day) {
+        form.setData('day', date);
+        setChanges({});
+    }
+
+    function save() {
+        form.transform((data) => ({ ...data, times: slotTimes.map(({ startsAt }) => startsAt).filter(isMarked) }));
+        form.put(routes.openSlots, {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                if (page.flash.message?.type === 'success') {
+                    setChanges({});
+                }
+            },
+            onError: goToFirstError,
         });
+    }
 
     return (
-        <Form onSubmit={() => form.put(routes.openSlots, { preserveScroll: true, onError: goToFirstError })}>
+        <Form onSubmit={save}>
             <p>
                 Escolha uma data entre {formatDate(slotWindow.from)} e {formatDate(slotWindow.until)} e marque os
                 horários em que você está disponível.
@@ -76,15 +87,13 @@ export function OpenSlotsForm({ slotWindow, slotTimes, slots }: Pick<TutorData, 
                                         type="checkbox"
                                         name="times"
                                         label={isBooked ? `${label}, com aula marcada` : label}
-                                        checked={isBooked || times.includes(startsAt)}
+                                        checked={isBooked || isMarked(startsAt)}
                                         disabled={isBooked}
-                                        onChange={(checked) =>
-                                            form.setData(
-                                                'times',
-                                                checked
-                                                    ? [...times, startsAt]
-                                                    : times.filter((time) => time !== startsAt),
-                                            )
+                                        onChange={(marked) =>
+                                            setChanges({
+                                                ...changes,
+                                                [startsAt]: marked === free.includes(startsAt) ? undefined : marked,
+                                            })
                                         }
                                     />
                                 );

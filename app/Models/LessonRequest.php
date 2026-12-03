@@ -44,11 +44,11 @@ class LessonRequest extends Model
         return $this->belongsTo(Topic::class);
     }
 
-    /** The tutor must teach the topic, or any topic of the subject when the request has none. */
+    /** The tutor must teach the topic, or any active topic of the subject when the request has none. */
     public function canBeAcceptedBy(User $tutor): bool
     {
         return $this->topic_id === null
-            ? $tutor->topics->contains('subject_id', $this->subject_id)
+            ? $tutor->topics->where('is_active', true)->contains('subject_id', $this->subject_id)
             : $tutor->topics->contains($this->topic_id);
     }
 
