@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,5 +20,9 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(! $this->app->environment('local', 'testing'));
 
         TrustProxies::at(config('integrando.trusted_proxies'));
+
+        if ($this->app->environment('staging')) {
+            Mail::alwaysTo(config('integrando.staging_mailbox') ?? config('mail.from.address'));
+        }
     }
 }

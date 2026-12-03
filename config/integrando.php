@@ -14,4 +14,14 @@ return [
      */
     'demo_password' => env('DEMO_PASSWORD'),
 
+    /*
+     * The project mailbox that receives a hidden copy of every email without an access link.
+     */
+    'mail_copy_to' => env('MAIL_COPY_TO'),
+
+    /*
+     * Staging sends every email to this address and never to the real recipient.
+     */
+    'staging_mailbox' => env('STAGING_MAILBOX'),
+
 ];
