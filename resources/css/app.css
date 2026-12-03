@@ -1,0 +1,28 @@
+@import '@fontsource-variable/montserrat';
+@import 'tailwindcss';
+
+@theme {
+    --font-sans: 'Montserrat Variable', sans-serif;
+
+    --color-primary: #d0c4ac;
+    --color-secondary: #8a7f6a;
+    --color-secondary-dark: #6b614e;
+    --color-secondary-darker: #544c3d;
+    --color-mathematics: #ff8aef;
+    --color-physics: #beff8b;
+    --color-data-science: #ecf47a;
+    --color-computing: #ffc555;
+    --color-computing-dark: #e6a732;
+
+    --shadow-card: 0 4px 15px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+    body {
+        @apply bg-white text-neutral-800;
+    }
+
+    :focus-visible {
+        @apply outline-3 outline-offset-2 outline-sky-700;
+    }
+}

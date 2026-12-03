@@ -1,0 +1,41 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=22.12"
+    },
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview:pages": "vite --config preview/vite.config.ts",
+        "types": "tsc --noEmit",
+        "style": "prettier --check . && oxlint",
+        "style:fix": "prettier --write . && oxlint --fix"
+    },
+    "dependencies": {
+        "@fontsource-variable/montserrat": "^5.3.0",
+        "@fortawesome/fontawesome-svg-core": "^7.3.1",
+        "@fortawesome/free-brands-svg-icons": "^7.3.1",
+        "@fortawesome/free-solid-svg-icons": "^7.3.1",
+        "@fortawesome/react-fontawesome": "^3.5.0",
+        "@inertiajs/react": "^3.11.0",
+        "jspdf": "^4.2.1",
+        "jspdf-autotable": "^5.0.9",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.5",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.1",
+        "laravel-vite-plugin": "^3.2.1",
+        "oxlint": "^1.96.0",
+        "prettier": "^3.10.1",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.1"
+    }
+}
