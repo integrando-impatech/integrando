@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        // Every write lists its fields, so no request can fill a field by itself.
+        Model::unguard();
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Commands such as migrate:fresh delete every table of the database, the old site's included.
+        DB::prohibitDestructiveCommands(! $this->app->environment('local', 'testing'));
+
+        TrustProxies::at(config('integrando.trusted_proxies'));
+    }
+}

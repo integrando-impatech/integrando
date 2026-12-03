@@ -1,0 +1,63 @@
+name: Checks
+
+on:
+  pull_request:
+  # The deploys run these checks first.
+  workflow_call:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: PHP tests, style and known vulnerabilities
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: integrando
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping --host=127.0.0.1 --password=integrando"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: mysql --host=127.0.0.1 --user=root --password=integrando < database/create-local-databases.sql
+      - run: cp .env.example .env
+      - run: composer test
+      - run: composer style
+        if: success() || failure()
+      - run: composer audit
+        if: success() || failure()
+
+  pages:
+    name: Page types, style, build and known vulnerabilities
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run types
+      - run: npm run style
+        if: success() || failure()
+      - run: npm run build
+        if: success() || failure()
+      - run: npm audit
+        if: success() || failure()
