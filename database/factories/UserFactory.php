@@ -22,7 +22,8 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->firstName().' '.fake()->lastName(),
-            'email' => fake()->unique()->userName().'@example.com',
+            // It contains no name, so a search for the address of one person never finds another one.
+            'email' => fake()->unique()->numerify('person-######@example.com'),
             'email_verified_at' => now(),
             'password' => self::$password ??= Hash::make('senha1234'),
             'role' => Role::Student,

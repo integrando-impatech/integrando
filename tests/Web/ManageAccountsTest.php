@@ -111,7 +111,7 @@ class ManageAccountsTest extends TestCase
         $this->assertLoggedOut('computer of Ana');
         $this->inBrowser('computer of Ana', 'POST', '/entrar', ['email' => 'ana.a@example.com', 'password' => 'senha1234']);
         $this->assertLoggedOut('computer of Ana');
-        $this->inBrowser('computer of the admin', 'GET', '/admin/contas?busca=ana')->assertInertia(fn (Page $page) => $page
+        $this->inBrowser('computer of the admin', 'GET', '/admin/contas?busca=ana.a@')->assertInertia(fn (Page $page) => $page
             ->where('accounts.0.suspendedUntil', '2026-12-09T15:00:00-03:00'));
         $this->assertNull($lesson->fresh()->cancelled_at);
 

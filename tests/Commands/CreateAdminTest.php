@@ -12,12 +12,12 @@ class CreateAdminTest extends TestCase
     {
         $this->artisan('admin:create')
             ->expectsQuestion('Name', 'Elisa Moreira')
-            ->expectsQuestion('Email address', 'Elisa@impatech.edu.br')
+            ->expectsQuestion('Email address', 'Elisa@example.com')
             ->expectsQuestion('Password, with at least 8 characters', 'segredo123')
             ->doesntExpectOutputToContain('segredo123')
             ->assertSuccessful();
 
-        $this->post('/entrar', ['email' => 'elisa@impatech.edu.br', 'password' => 'segredo123'])->assertRedirect('/admin');
+        $this->post('/entrar', ['email' => 'elisa@example.com', 'password' => 'segredo123'])->assertRedirect('/admin');
     }
 
     public function test_it_refuses_an_address_in_use_and_a_short_password(): void

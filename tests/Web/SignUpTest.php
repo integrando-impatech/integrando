@@ -133,23 +133,23 @@ class SignUpTest extends TestCase
 
     public function test_the_answer_to_the_request_is_the_same_for_every_address(): void
     {
-        User::factory()->create(['email' => 'confirmed@gmail.com']);
-        User::factory()->unconfirmed()->create(['email' => 'waiting@gmail.com']);
+        User::factory()->create(['email' => 'confirmed@example.com']);
+        User::factory()->unconfirmed()->create(['email' => 'waiting@example.com']);
 
         $answers = array_map(function (string $email) {
             $answer = $this->resend($email);
 
             return [$answer->status(), $answer->headers->get('Location'), session()->pull('inertia.flash_data')];
-        }, ['confirmed@gmail.com', 'waiting@gmail.com', 'unknown@gmail.com']);
+        }, ['confirmed@example.com', 'waiting@example.com', 'unknown@example.com']);
 
         $this->assertNotNull($answers[0][2]);
         $this->assertSame([$answers[0], $answers[0], $answers[0]], $answers);
-        $this->newEmailTo('waiting@gmail.com');
+        $this->newEmailTo('waiting@example.com');
     }
 
     public function test_an_address_has_a_limit_of_emails_per_minute(): void
     {
-        foreach (['ana@gmail.com', 'unknown@gmail.com'] as $email) {
+        foreach (['ana@example.com', 'unknown@example.com'] as $email) {
             for ($request = 1; $request <= 3; $request++) {
                 $this->resend($email)->assertSessionHasNoErrors();
             }
@@ -158,7 +158,7 @@ class SignUpTest extends TestCase
         }
 
         $this->travel(1)->minutes();
-        $this->resend('ana@gmail.com')->assertSessionHasNoErrors();
+        $this->resend('ana@example.com')->assertSessionHasNoErrors();
     }
 
     public function test_a_new_sign_up_replaces_an_account_that_nobody_confirmed(): void
