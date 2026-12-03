@@ -50,7 +50,9 @@ function answer(current: PreviewPage, example: string, url: URL, errors = {}, me
 async function pressButtons(names: string[]) {
     for (const name of names) {
         await new Promise((resolve) => setTimeout(resolve, 300));
-        [...document.querySelectorAll('button')].find(({ textContent }) => textContent.trim() === name)?.click();
+        [...document.querySelectorAll<HTMLElement>('button, label')]
+            .find(({ ariaLabel, textContent }) => (ariaLabel ?? textContent.trim()) === name)
+            ?.click();
     }
 }
 

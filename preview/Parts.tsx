@@ -361,6 +361,17 @@ export function Parts() {
                                 />
                             </div>
                         </Card>
+                        <Card title="PersonalFields, when an admin can leave them empty">
+                            <div className="space-y-4">
+                                <PlaceAndEducationFields
+                                    values={person}
+                                    errors={{}}
+                                    onChange={(fields) => setPerson((data) => ({ ...data, ...fields }))}
+                                    levels={['high_school', 'undergraduate', 'postgraduate']}
+                                    optional
+                                />
+                            </div>
+                        </Card>
                     </div>
                 </Part>
 

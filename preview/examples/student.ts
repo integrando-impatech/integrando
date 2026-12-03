@@ -1,5 +1,6 @@
+import { formatLongDate } from '../../resources/js/dates';
 import type { BookLessonForm, LessonRequestForm, StudentData, StudentLesson } from '../../resources/js/types/pages';
-import { computing, lessonTime, mathematics, moment, physics, subjects } from '../data';
+import { computing, day, lessonTime, mathematics, moment, physics, subjects } from '../data';
 import { page } from '../page';
 
 const times = [
@@ -101,11 +102,20 @@ export const studentPages = [
                     lessons: [...lessons, { ...lessons[1]!, id: 3, ...lessonTime(8, '10:00', '11:00') }],
                 }),
             },
-            'field errors': {
+            'errors in the booking': {
+                data: { ...empty, chosenTopicId: 42, times },
+                errors: {
+                    topic_id: 'Preencha o campo conteúdo.',
+                    starts_at: 'Preencha o campo horário.',
+                    note: 'Preencha o campo recado para o tutor.',
+                },
+                press: [`${formatLongDate(day(2))}, 2 horários livres`, '10h00 às 11h00', 'Confirmar Agendamento'],
+            },
+            'errors in the lesson request': {
                 data: (query) => ({ ...full(query), lessons: [] }),
                 errors: {
-                    note: 'Informe o que você deseja com essa aula.',
-                    subject_id: 'Informe a matéria.',
+                    subject_id: 'Preencha o campo matéria.',
+                    note: 'O campo observação deve ter no máximo 500 caracteres.',
                     until_time: 'O horário final deve ser depois do inicial.',
                 },
                 press: ['Solicitar uma aula', 'Solicitar aula'],

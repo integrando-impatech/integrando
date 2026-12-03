@@ -1,3 +1,4 @@
+import { formatLongDate } from '../../resources/js/dates';
 import type {
     AcceptLessonRequestForm,
     LessonRequestsData,
@@ -149,8 +150,7 @@ export const tutorPages = [
             'errors in the availability slots': {
                 data: full,
                 errors: { times: 'Escolha apenas os horários da lista.' },
-                // The first button is the first day on which the tutor can open slots.
-                press: [String(Number(full.slotWindow.from.slice(8))), 'Salvar Horários'],
+                press: [formatLongDate(full.slotWindow.from), 'Salvar Horários'],
             },
         },
     }),

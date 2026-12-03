@@ -7,7 +7,10 @@ export type Example<Data, Form> = {
     message?: FlashedData['message'];
     /** The answer to every form. Without errors, the preview answers that it saved nothing. */
     errors?: Partial<Record<keyof Form, string>>;
-    /** The buttons that the preview presses, in this order. A form shows errors only after someone sends it. */
+    /**
+     * The names of the buttons and the choices that the preview presses, in this order. A form shows errors only
+     * after someone sends it.
+     */
     press?: string[];
 };
 
