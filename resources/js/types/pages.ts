@@ -176,8 +176,8 @@ export type TutorData = {
     hours: { total: number; until: Day };
     subjects: Subject[];
     teaching: { topicIds: number[]; meetLink: string | null };
-    /** The first and the last day on which a tutor can open times. */
-    openingWindow: { from: Day; until: Day };
+    /** The first and the last day on which a tutor can open availability slots. */
+    slotWindow: { from: Day; until: Day };
     slotTimes: { startsAt: Time; endsAt: Time }[];
     slots: TutorSlot[];
     otherTutors: TutorsOnDay[];
@@ -253,6 +253,9 @@ export type AccountsData = {
     /** Whether more accounts match than the page shows. */
     more: boolean;
 };
+
+/** This name appears in the address of the page. */
+export type AccountSearchForm = { busca: string };
 
 export type NewPasswordForm = { password: string };
 

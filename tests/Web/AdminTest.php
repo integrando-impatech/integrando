@@ -23,7 +23,7 @@ class AdminTest extends TestCase
         parent::setUp();
 
         $this->travelTo('2026-12-08 15:00');
-        $this->admin = User::factory()->admin()->create(['email' => 'admin@gmail.com']);
+        $this->admin = User::factory()->admin()->create(['email' => 'admin@example.com']);
     }
 
     public function test_the_dashboard_has_the_numbers_of_the_project(): void
@@ -79,9 +79,9 @@ class AdminTest extends TestCase
 
     public function test_the_lessons_of_a_day_have_both_contacts(): void
     {
-        $tutor = User::factory()->tutor()->create(['name' => 'Carla Dias', 'email' => 'carla@gmail.com', 'phone' => null]);
+        $tutor = User::factory()->tutor()->create(['name' => 'Carla Dias', 'email' => 'carla@example.com', 'phone' => null]);
         $topic = Topic::factory()->for(Subject::factory()->create(['name' => 'Matemática']))->create(['name' => 'Logaritmos']);
-        $ana = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@gmail.com']);
+        $ana = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@example.com']);
         $late = Lesson::factory()->for($topic)->for($ana, 'student')->for($this->slot($tutor, '2026-12-12 23:00'), 'slot')->create();
         $early = Lesson::factory()->for($topic)->for($this->slot($tutor, '2026-12-12 00:00'), 'slot')
             ->cancelled(at: '2026-12-11 10:00')->create(['student_id' => null]);
@@ -97,9 +97,9 @@ class AdminTest extends TestCase
             ->where('lessons.1', [
                 'id' => $late->id, 'startsAt' => '2026-12-12T23:00:00-03:00', 'endsAt' => '2026-12-13T00:00:00-03:00',
                 'subject' => ['name' => 'Matemática', 'color' => '#ff8aef'], 'topic' => 'Logaritmos', 'cancelledAt' => null,
-                'tutor' => ['name' => 'Carla Dias', 'email' => 'carla@gmail.com', 'phone' => null],
+                'tutor' => ['name' => 'Carla Dias', 'email' => 'carla@example.com', 'phone' => null],
                 'student' => [
-                    'name' => 'Ana Souza', 'email' => 'ana@gmail.com', 'phone' => '21999990000',
+                    'name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '21999990000',
                     'educationLevel' => 'high_school', 'schoolYear' => '2º', 'course' => null,
                 ],
             ]));

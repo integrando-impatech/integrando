@@ -22,12 +22,12 @@ import { PageBanner } from '../../components/Titles';
 import { formatDate, formatTime } from '../../dates';
 import { formatEducation } from '../../education';
 import { routes } from '../../routes';
-import type { Account, AccountsData, Role } from '../../types/pages';
+import type { Account, AccountsData, AccountSearchForm, Role } from '../../types/pages';
 
 const roleNames: Record<Role, string> = { student: 'Aluno', tutor: 'Tutor', admin: 'Administrador' };
 
 export default function Accounts({ search, accounts, more }: AccountsData) {
-    const form = useForm({ busca: search });
+    const form = useForm<AccountSearchForm>({ busca: search });
 
     return (
         <SiteLayout title="Contas">

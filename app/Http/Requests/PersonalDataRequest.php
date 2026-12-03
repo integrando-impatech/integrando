@@ -29,10 +29,14 @@ abstract class PersonalDataRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('phone'))) {
-            $digits = preg_replace('/\D/', '', $this->input('phone'));
+        $phone = $this->input('phone');
 
-            $this->merge(['phone' => strlen($digits) > 11 && str_starts_with($digits, '55') ? substr($digits, 2) : $digits]);
+        if (is_string($phone) && trim($phone) !== '' && preg_match('/^[\d\s()+.-]+$/', $phone)) {
+            $digits = preg_replace('/\D/', '', $phone);
+
+            if ($digits !== '') {
+                $this->merge(['phone' => strlen($digits) > 11 && str_starts_with($digits, '55') ? substr($digits, 2) : $digits]);
+            }
         }
 
         if (is_string($this->input('email'))) {
@@ -57,7 +61,7 @@ abstract class PersonalDataRequest extends FormRequest
                 Rule::in($level === EducationLevel::HighSchool ? ['1º', '2º', '3º', '4º'] : ['1º', '2º', '3º', '4º', '5º']),
             ],
             'course' => [
-                new RequiredIf(in_array($level, [EducationLevel::Undergraduate, EducationLevel::Postgraduate], true)),
+                new RequiredIf((bool) $level?->needsCourse()),
                 'nullable', 'string', 'max:150',
             ],
         ];
@@ -95,12 +99,12 @@ abstract class PersonalDataRequest extends FormRequest
 
         return [
             'name' => $data['name'],
-            'phone' => $data['phone'] ?? null,
+            'phone' => ($data['phone'] ?? '') !== '' ? $data['phone'] : null,
             'state' => $data['state'] ?? '',
             'city' => $data['city'] ?? '',
             'education_level' => $level,
             'school_year' => $level === EducationLevel::NotGiven ? '' : $data['school_year'],
-            'course' => in_array($level, [EducationLevel::Undergraduate, EducationLevel::Postgraduate], true) ? $data['course'] : null,
+            'course' => $level->needsCourse() ? $data['course'] : null,
         ];
     }
 }

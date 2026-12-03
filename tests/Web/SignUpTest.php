@@ -58,6 +58,8 @@ class SignUpTest extends TestCase
     #[TestWith([['email' => 'ana@gmail.com.br'], 'email'])]
     #[TestWith([['password' => '1234567'], 'password'])]
     #[TestWith([['phone' => '99998888'], 'phone'])]
+    #[TestWith([['phone' => 'não tenho'], 'phone'])]
+    #[TestWith([['phone' => '---'], 'phone'])]
     #[TestWith([['state' => 'XX'], 'state'])]
     #[TestWith([['city' => ''], 'city'])]
     #[TestWith([['education_level' => ''], 'education_level'])]

@@ -15,11 +15,13 @@ class EmailLimit
 
     public static function count(string $email): void
     {
-        $key = 'account-email:'.$email;
+        $key = 'account-email:'.hash('sha256', $email);
 
         if (RateLimiter::hit($key, 60) > self::PER_MINUTE) {
+            $seconds = max(1, RateLimiter::availableIn($key));
+
             throw ValidationException::withMessages([
-                'email' => 'Muitos pedidos para este e-mail. Espere '.RateLimiter::availableIn($key).' segundos e tente de novo.',
+                'email' => "Muitos pedidos para este e-mail. Espere {$seconds} segundos e tente de novo.",
             ]);
         }
     }

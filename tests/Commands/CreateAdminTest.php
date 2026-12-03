@@ -22,11 +22,11 @@ class CreateAdminTest extends TestCase
 
     public function test_it_refuses_an_address_in_use_and_a_short_password(): void
     {
-        User::factory()->create(['email' => 'ana@gmail.com']);
+        User::factory()->create(['email' => 'ana@example.com']);
 
         $this->artisan('admin:create')
             ->expectsQuestion('Name', 'Ana')
-            ->expectsQuestion('Email address', 'ana@gmail.com')
+            ->expectsQuestion('Email address', 'ana@example.com')
             ->expectsQuestion('Password, with at least 8 characters', '1234567')
             ->assertFailed();
 

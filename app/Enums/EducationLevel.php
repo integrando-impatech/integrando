@@ -11,6 +11,11 @@ enum EducationLevel: string
     /** Admins don't give their education, and some accounts of the old site didn't either. */
     case NotGiven = '';
 
+    public function needsCourse(): bool
+    {
+        return $this === self::Undergraduate || $this === self::Postgraduate;
+    }
+
     public function label(): string
     {
         return match ($this) {

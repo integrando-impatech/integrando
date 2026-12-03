@@ -32,13 +32,13 @@ class MyDataTest extends TestCase
     #[TestWith(['admin'])]
     public function test_a_person_corrects_their_data(string $role): void
     {
-        $user = User::factory()->create(['role' => $role, 'email' => 'ana@gmail.com']);
+        $user = User::factory()->create(['role' => $role, 'email' => 'ana@example.com']);
 
         $this->actingAs($user)->put('/meus-dados', self::DATA)->assertSessionHasNoErrors();
 
         $this->get('/meus-dados')->assertInertia(fn (Page $page) => $page->component('MyData')->where('account', [
             'name' => 'Ana Lima',
-            'email' => 'ana@gmail.com',
+            'email' => 'ana@example.com',
             'phone' => '11988887777',
             'state' => 'SP',
             'city' => 'Campinas',
@@ -50,11 +50,11 @@ class MyDataTest extends TestCase
 
     public function test_the_address_and_the_role_never_change_here(): void
     {
-        $user = User::factory()->create(['email' => 'ana@gmail.com']);
+        $user = User::factory()->create(['email' => 'ana@example.com']);
 
-        $this->actingAs($user)->put('/meus-dados', [...self::DATA, 'email' => 'other@gmail.com', 'role' => 'admin']);
+        $this->actingAs($user)->put('/meus-dados', [...self::DATA, 'email' => 'other@example.com', 'role' => 'admin']);
 
-        $this->assertSame(['ana@gmail.com', Role::Student], [$user->fresh()->email, $user->fresh()->role]);
+        $this->assertSame(['ana@example.com', Role::Student], [$user->fresh()->email, $user->fresh()->role]);
     }
 
     public function test_the_education_rules_are_those_of_the_sign_up(): void
@@ -64,7 +64,13 @@ class MyDataTest extends TestCase
         $this->put('/meus-dados', [...self::DATA, 'course' => ''])->assertSessionHasErrors('course');
         $this->put('/meus-dados', [...self::DATA, 'school_year' => ''])->assertSessionHasErrors('school_year');
         $this->put('/meus-dados', [...self::DATA, 'education_level' => 'high_school', 'school_year' => '5º'])->assertSessionHasErrors('school_year');
+        $this->put('/meus-dados', [...self::DATA, 'education_level' => 'postgraduate'])->assertSessionHasErrors('education_level');
         $this->put('/meus-dados', [...self::DATA, 'education_level' => ''])->assertSessionHasErrors('education_level');
+        $this->put('/meus-dados', [...self::DATA, 'phone' => 'não tenho'])->assertSessionHasErrors('phone');
+
+        $this->actingAs(User::factory()->tutor()->create())
+            ->put('/meus-dados', [...self::DATA, 'education_level' => 'postgraduate'])
+            ->assertSessionHasNoErrors();
     }
 
     public function test_an_admin_needs_no_place_and_no_education(): void

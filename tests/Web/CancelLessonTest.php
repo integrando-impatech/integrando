@@ -32,9 +32,9 @@ class CancelLessonTest extends TestCase
 
         $this->travelTo('2026-12-08 10:00');
         $this->topic = Topic::factory()->for(Subject::factory()->create(['name' => 'Matemática']))->create(['name' => 'Logaritmos']);
-        $this->student = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@gmail.com', 'phone' => '21999998888']);
+        $this->student = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '21999998888']);
         $this->tutor = User::factory()->tutor($this->topic)->create([
-            'name' => 'Carla Dias', 'email' => 'carla@gmail.com', 'meet_link' => 'https://meet.google.com/abc-defg-hij',
+            'name' => 'Carla Dias', 'email' => 'carla@example.com', 'meet_link' => 'https://meet.google.com/abc-defg-hij',
         ]);
         $this->lesson = $this->lesson('2026-12-12 10:00', ['note' => 'Tenho prova.']);
     }
@@ -72,7 +72,7 @@ class CancelLessonTest extends TestCase
             ->where('lessons.1', [
                 'id' => $this->lesson->id,
                 'student' => [
-                    'name' => 'Ana Souza', 'email' => 'ana@gmail.com', 'phone' => '21999998888',
+                    'name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '21999998888',
                     'educationLevel' => 'high_school', 'schoolYear' => '2º', 'course' => null,
                 ],
                 'subject' => ['name' => 'Matemática', 'color' => '#ff8aef'],
@@ -130,12 +130,12 @@ class CancelLessonTest extends TestCase
         $this->actingAs($this->student)->delete("/aluno/aulas/{$this->lesson->id}");
         $this->delete("/aluno/aulas/{$this->lesson->id}");
 
-        $this->assertEmailSays($this->newEmailTo('carla@gmail.com'), 'O aluno cancelou', 'Ana Souza', 'Logaritmos', 'sábado, 12 de dezembro de 2026', '10h00 às 11h00');
+        $this->assertEmailSays($this->newEmailTo('carla@example.com'), 'O aluno cancelou', 'Ana Souza', 'Logaritmos', 'sábado, 12 de dezembro de 2026', '10h00 às 11h00');
 
         $another = $this->lesson('2026-12-13 10:00');
         $this->actingAs($this->tutor)->delete("/tutor/aulas/{$another->id}");
 
-        $this->assertEmailSays($this->newEmailTo('ana@gmail.com'), 'O tutor cancelou', 'Carla Dias');
+        $this->assertEmailSays($this->newEmailTo('ana@example.com'), 'O tutor cancelou', 'Carla Dias');
     }
 
     public function test_nobody_cancels_the_lesson_of_another_person(): void

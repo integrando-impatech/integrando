@@ -27,6 +27,8 @@ class FillDemo extends Command
     /** The invented accounts use a domain that nobody can own. */
     private const string DOMAIN = '@example.com';
 
+    private const array ACCOUNTS = ['admin', 'aluna', 'aluno', 'suspenso', 'tutora', 'tutor', 'tutora2'];
+
     private const array SUBJECTS = [
         'Matemática' => ['#ff8aef', ['Trigonometria', 'Logaritmos', 'Análise Combinatória', 'Outros - Matemática'], ['Teoria dos Conjuntos']],
         'Física' => ['#beff8b', ['Cinemática', 'Dinâmica', 'Eletromagnetismo', 'Outros - Física'], []],
@@ -50,7 +52,7 @@ class FillDemo extends Command
 
         $this->call('migrate', ['--force' => true]);
 
-        if (User::whereNotLike('email', '%'.self::DOMAIN)->exists()) {
+        if (User::whereNotIn('email', array_map(fn (string $name) => $name.self::DOMAIN, self::ACCOUNTS))->exists()) {
             $this->error('The database has accounts that this command did not create.');
 
             return self::FAILURE;

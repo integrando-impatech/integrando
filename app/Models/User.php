@@ -78,6 +78,13 @@ class User extends Authenticatable
         $query->where(fn (Builder $query) => $query->whereNull('suspended_until')->orWhere('suspended_until', '<=', now()));
     }
 
+    public static function findByEmail(string $email): ?self
+    {
+        $user = self::firstWhere('email', $email);
+
+        return $user && $user->email === $email ? $user : null;
+    }
+
     public function isSuspended(): bool
     {
         return $this->suspended_until !== null && $this->suspended_until->isFuture();

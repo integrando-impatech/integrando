@@ -38,7 +38,8 @@ export default function MyData({ account, lessonNumbers }: MyDataData) {
 }
 
 function DataForm({ account }: Pick<MyDataData, 'account'>) {
-    const isAdmin = usePage().props.auth.user?.role === 'admin';
+    const role = usePage().props.auth.user?.role;
+    const isAdmin = role === 'admin';
     const form = useForm<MyDataForm>({
         name: account.name,
         phone: formatPhone(account.phone ?? ''),
@@ -65,7 +66,11 @@ function DataForm({ account }: Pick<MyDataData, 'account'>) {
                     values={form.data}
                     errors={form.errors}
                     onChange={setFields}
-                    levels={['high_school', 'undergraduate', 'postgraduate']}
+                    levels={
+                        role === 'student'
+                            ? ['high_school', 'undergraduate']
+                            : ['high_school', 'undergraduate', 'postgraduate']
+                    }
                 />
             )}
             <Button type="submit" icon={faFloppyDisk} loading={form.processing}>

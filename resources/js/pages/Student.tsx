@@ -192,7 +192,7 @@ function LessonRequest({ request }: { request: StudentLessonRequest }) {
                 )
             }
         >
-            <Detail icon={faClock} label="Disponibilidade">
+            <Detail icon={faClock} label="Preferência">
                 {formatWish(request)}
             </Detail>
             <Detail icon={faCalendarDay} label="Data da solicitação">

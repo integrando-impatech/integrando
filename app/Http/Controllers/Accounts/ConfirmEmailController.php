@@ -36,7 +36,7 @@ class ConfirmEmailController
 
     public function resend(Request $request): RedirectResponse
     {
-        $email = Str::lower($request->validate(['email' => 'required|email|max:200'])['email']);
+        $email = Str::lower($request->validate(['email' => 'required|email:filter|max:200'])['email']);
         EmailLimit::count($email);
         SendConfirmationLink::dispatch($email);
 

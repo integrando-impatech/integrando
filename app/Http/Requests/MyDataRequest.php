@@ -9,7 +9,11 @@ class MyDataRequest extends PersonalDataRequest
 {
     protected function educationLevels(): array
     {
-        return EducationLevel::cases();
+        return match ($this->user()->role) {
+            Role::Student => [EducationLevel::HighSchool, EducationLevel::Undergraduate],
+            Role::Tutor => [EducationLevel::HighSchool, EducationLevel::Undergraduate, EducationLevel::Postgraduate],
+            Role::Admin => EducationLevel::cases(),
+        };
     }
 
     protected function personalDataIsRequired(): bool

@@ -60,7 +60,7 @@ function Request({ request, freeSlots }: Pick<LessonRequestsData, 'freeSlots'> &
             <Detail icon={faGraduationCap} label="Formação">
                 {formatEducation(request.student)}
             </Detail>
-            <Detail icon={faClock} label="Disponibilidade">
+            <Detail icon={faClock} label="Preferência">
                 {formatWish(request)}
             </Detail>
             <Detail icon={faCalendarDay} label="Data da solicitação">

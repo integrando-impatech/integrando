@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\Role;
+use App\Http\Controllers\Accounts\PasswordController;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -22,8 +23,8 @@ class CreateAdmin extends Command
             'password' => $this->secret('Password, with at least 8 characters'),
         ], [
             'name' => 'required|string|max:300',
-            'email' => 'required|email|max:200|unique:users',
-            'password' => 'required|string|min:8',
+            'email' => 'required|email:filter|max:200|unique:users',
+            'password' => PasswordController::PASSWORD,
         ]);
 
         if ($account->fails()) {

@@ -19,7 +19,7 @@ class SendPasswordLink implements ShouldQueue
 
     public function handle(): void
     {
-        if ($user = User::firstWhere('email', $this->email)) {
+        if ($user = User::findByEmail($this->email)) {
             Mail::to($user->email)->queue(new ResetPassword(
                 AccountLink::to('reset-password', $user, now()->addHour()),
             ));

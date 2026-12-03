@@ -29,7 +29,7 @@ class LessonRequestTest extends TestCase
 
         $this->travelTo('2026-12-08 15:00');
         $this->topic = Topic::factory()->for(Subject::factory()->create(['name' => 'Matemática']))->create(['name' => 'Logaritmos']);
-        $this->student = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@gmail.com', 'phone' => '21999998888']);
+        $this->student = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '21999998888']);
     }
 
     public function test_a_student_sends_a_request_with_every_wish(): void
@@ -133,7 +133,7 @@ class LessonRequestTest extends TestCase
         LessonRequest::factory()->create(['status' => LessonRequestStatus::Cancelled]);
 
         $this->actingAs($tutor)->get('/solicitacoes')
-            ->assertDontSee('ana@gmail.com')
+            ->assertDontSee('ana@example.com')
             ->assertDontSee('21999998888')
             ->assertInertia(fn (Page $page) => $page->component('LessonRequests')
                 ->where('requests', [[
@@ -158,7 +158,7 @@ class LessonRequestTest extends TestCase
         LessonRequest::factory()->for($this->student, 'student')->create();
 
         $this->actingAs(User::factory()->admin()->create())->get('/solicitacoes')
-            ->assertDontSee('ana@gmail.com')
+            ->assertDontSee('ana@example.com')
             ->assertDontSee('21999998888')
             ->assertInertia(fn (Page $page) => $page->count('requests', 1)->where('requests.0.canAccept', false)->where('freeSlots', null));
     }
@@ -185,7 +185,7 @@ class LessonRequestTest extends TestCase
     public function test_accepting_a_request_books_the_lesson_and_both_people_get_an_email(): void
     {
         $tutor = User::factory()->tutor($this->topic)->create([
-            'name' => 'Carla Dias', 'email' => 'carla@gmail.com', 'meet_link' => 'https://meet.google.com/abc-defg-hij',
+            'name' => 'Carla Dias', 'email' => 'carla@example.com', 'meet_link' => 'https://meet.google.com/abc-defg-hij',
         ]);
         $request = LessonRequest::factory()->for($this->student, 'student')->for($this->topic)->create(['note' => 'Tenho prova.']);
         $stranger = User::factory()->create();
@@ -202,12 +202,12 @@ class LessonRequestTest extends TestCase
         $this->assertSame(LessonRequestStatus::Accepted, $request->fresh()->status);
 
         $this->get('/tutor')->assertInertia(fn (Page $page) => $page
-            ->where('lessons.0.student.email', 'ana@gmail.com')->where('lessons.0.student.phone', '21999998888'));
+            ->where('lessons.0.student.email', 'ana@example.com')->where('lessons.0.student.phone', '21999998888'));
 
         $emails = collect($this->newEmails())->keyBy($this->recipient(...));
-        $this->assertEqualsCanonicalizing(['ana@gmail.com', 'carla@gmail.com'], $emails->keys()->all());
-        $this->assertEmailSays($emails['ana@gmail.com'], 'Carla Dias', 'sábado, 12 de dezembro de 2026', '10h00 às 11h00', 'https://meet.google.com/abc-defg-hij');
-        $this->assertEmailSays($emails['carla@gmail.com'], 'Ana Souza', 'Tenho prova.');
+        $this->assertEqualsCanonicalizing(['ana@example.com', 'carla@example.com'], $emails->keys()->all());
+        $this->assertEmailSays($emails['ana@example.com'], 'Carla Dias', 'sábado, 12 de dezembro de 2026', '10h00 às 11h00', 'https://meet.google.com/abc-defg-hij');
+        $this->assertEmailSays($emails['carla@example.com'], 'Ana Souza', 'Tenho prova.');
     }
 
     #[TestWith(['2026-12-08 22:00', false])]

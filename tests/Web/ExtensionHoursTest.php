@@ -23,7 +23,7 @@ class ExtensionHoursTest extends TestCase
         parent::setUp();
 
         $this->travelTo('2026-12-08 15:00');
-        $this->tutor = User::factory()->tutor()->create(['name' => 'Carla Dias', 'email' => 'carla@gmail.com']);
+        $this->tutor = User::factory()->tutor()->create(['name' => 'Carla Dias', 'email' => 'carla@example.com']);
         $this->admin = User::factory()->admin()->create();
     }
 
@@ -123,7 +123,7 @@ class ExtensionHoursTest extends TestCase
 
         $this->actingAs($this->admin)->get('/admin/horas')->assertInertia(fn (Page $page) => $page->where('tutors', [
             ['id' => $most->id, 'name' => 'Davi Melo', 'email' => $most->email, 'lessons' => 1, 'unusedSlots' => 1, 'hours' => 2.5],
-            ['id' => $this->tutor->id, 'name' => 'Carla Dias', 'email' => 'carla@gmail.com', 'lessons' => 0, 'unusedSlots' => 1, 'hours' => 1],
+            ['id' => $this->tutor->id, 'name' => 'Carla Dias', 'email' => 'carla@example.com', 'lessons' => 0, 'unusedSlots' => 1, 'hours' => 1],
             ['id' => $none->id, 'name' => 'Alan Reis', 'email' => $none->email, 'lessons' => 0, 'unusedSlots' => 0, 'hours' => 0],
         ]));
     }
@@ -180,16 +180,16 @@ class ExtensionHoursTest extends TestCase
         $this->tutor->topics()->attach($topic);
         $unused = $this->slot('2025-12-31 10:00', 90);
         $given = Lesson::factory()->for($this->slot('2026-12-05 10:00'), 'slot')->for($topic)
-            ->for(User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@gmail.com']), 'student')->create();
+            ->for(User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@example.com']), 'student')->create();
         $cancelled = Lesson::factory()->for($this->slot('2026-12-04 10:00'), 'slot')->for($topic)
             ->cancelled($this->tutor, '2026-12-01 10:00')->create(['student_id' => null]);
         Lesson::factory()->create();
 
         $this->actingAs($this->admin)->get("/admin/tutores/{$this->tutor->id}?periodo=inicio")
-            ->assertDontSee('ana@gmail.com')
+            ->assertDontSee('ana@example.com')
             ->assertInertia(fn (Page $page) => $page
                 ->where('tutor', [
-                    'id' => $this->tutor->id, 'name' => 'Carla Dias', 'email' => 'carla@gmail.com', 'phone' => '21999990000',
+                    'id' => $this->tutor->id, 'name' => 'Carla Dias', 'email' => 'carla@example.com', 'phone' => '21999990000',
                     'state' => 'RJ', 'city' => 'Rio de Janeiro',
                     'educationLevel' => 'undergraduate', 'schoolYear' => '2º', 'course' => 'Matemática da Tecnologia e Inovação',
                     'meetLink' => 'https://meet.google.com/abc-defg-hij',

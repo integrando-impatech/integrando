@@ -25,7 +25,7 @@ type Item = { label: string; href: string; icon: IconDefinition };
 const home: Item = { label: 'Início', href: routes.home, icon: faHouse };
 const timeline: Item = { label: 'Linha do Tempo', href: routes.timeline, icon: faHourglassHalf };
 const myData: Item = { label: 'Meus Dados', href: routes.myData, icon: faUserGear };
-const lessonRequests: Item = { label: 'Pedidos de Aulas', href: routes.lessonRequests, icon: faUsers };
+const lessonRequests: Item = { label: 'Solicitações', href: routes.lessonRequests, icon: faUsers };
 
 const items: Record<Role | 'visitor', Item[]> = {
     visitor: [home, timeline, { label: 'Login', href: routes.login, icon: faRightToBracket }],

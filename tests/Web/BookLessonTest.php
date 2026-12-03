@@ -28,8 +28,8 @@ class BookLessonTest extends TestCase
 
         $this->travelTo('2026-12-08 15:00');
         $this->topic = Topic::factory()->for(Subject::factory()->create(['name' => 'Matemática']))->create(['name' => 'Logaritmos']);
-        $this->tutor = User::factory()->tutor($this->topic)->create(['name' => 'Carla Dias', 'email' => 'carla@gmail.com']);
-        $this->student = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@gmail.com', 'phone' => '21999998888']);
+        $this->tutor = User::factory()->tutor($this->topic)->create(['name' => 'Carla Dias', 'email' => 'carla@example.com']);
+        $this->student = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '21999998888']);
         $this->actingAs($this->student);
     }
 
@@ -45,13 +45,13 @@ class BookLessonTest extends TestCase
             ]);
 
         $emails = collect($this->newEmails())->keyBy($this->recipient(...));
-        $this->assertEqualsCanonicalizing(['ana@gmail.com', 'carla@gmail.com'], $emails->keys()->all());
+        $this->assertEqualsCanonicalizing(['ana@example.com', 'carla@example.com'], $emails->keys()->all());
 
         $lesson = ['Matemática', 'Logaritmos', 'sábado, 12 de dezembro de 2026', '10h00 às 11h00'];
-        $this->assertEmailSays($emails['ana@gmail.com'], 'Carla Dias', ...$lesson);
-        $this->assertEmailSays($emails['carla@gmail.com'], 'Ana Souza', 'Ensino Médio, 2º ano', 'ana@gmail.com', '21999998888',
+        $this->assertEmailSays($emails['ana@example.com'], 'Carla Dias', ...$lesson);
+        $this->assertEmailSays($emails['carla@example.com'], 'Ana Souza', 'Ensino Médio, 2º ano', 'ana@example.com', '21999998888',
             'Não entendo a <b>mudança de base</b>.', ...$lesson);
-        $this->assertStringNotContainsString('<b>mudança', $emails['carla@gmail.com']->getHtmlBody());
+        $this->assertStringNotContainsString('<b>mudança', $emails['carla@example.com']->getHtmlBody());
     }
 
     public function test_the_page_has_only_active_subjects_and_topics(): void

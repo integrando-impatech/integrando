@@ -15,7 +15,7 @@ class NewTutorRequest extends PersonalDataRequest
     {
         return [
             ...parent::rules(),
-            'email' => ['required', 'email', 'max:200', 'regex:/@(gmail\.com|impatech\.edu\.br)$/', 'unique:users'],
+            'email' => ['required', 'email:filter', 'max:200', 'regex:/@(gmail\.com|impatech\.edu\.br)$/', 'unique:users'],
         ];
     }
 

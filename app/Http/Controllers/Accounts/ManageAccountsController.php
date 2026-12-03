@@ -40,7 +40,8 @@ class ManageAccountsController
     public function setPassword(Request $request, int $id): RedirectResponse
     {
         $user = User::findOrFail($id);
-        $user->update($request->validate(['password' => 'required|string|min:8|max:72'], attributes: ['password' => 'senha']));
+        $password = $request->validate(['password' => PasswordController::PASSWORD], attributes: ['password' => 'senha'])['password'];
+        $user->update(['password' => $password, 'email_verified_at' => $user->email_verified_at ?? now()]);
         Flash::success("A senha de {$user->name} foi alterada.");
 
         return back();

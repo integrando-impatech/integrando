@@ -2,7 +2,7 @@ import { faFloppyDisk } from '@fortawesome/free-solid-svg-icons';
 import { useForm } from '@inertiajs/react';
 
 import { dayOf, formatDate, formatLongDate } from '../dates';
-import { goToFirstError } from '../forms';
+import { errorFor, goToFirstError } from '../forms';
 import { routes } from '../routes';
 import type { Day, OpenSlotsForm as Fields, Time, TutorData, TutorSlot } from '../types/pages';
 import { Button } from './Button';
@@ -12,12 +12,8 @@ import { Form } from './Form';
 
 const timeOf = (slot: TutorSlot) => slot.startsAt.slice(11, 16) as Time;
 
-/** A tutor picks a day and marks its times. The save also removes the free times without a mark. */
-export function OpenSlotsForm({
-    openingWindow,
-    slotTimes,
-    slots,
-}: Pick<TutorData, 'openingWindow' | 'slotTimes' | 'slots'>) {
+/** A tutor picks a day and marks its availability slots. The save also removes the free slots without a mark. */
+export function OpenSlotsForm({ slotWindow, slotTimes, slots }: Pick<TutorData, 'slotWindow' | 'slotTimes' | 'slots'>) {
     const form = useForm<Fields>({ day: '', times: [] });
     const { day, times } = form.data;
     const slotsOf = (date: Day) => slots.filter((slot) => dayOf(slot.startsAt) === date);
@@ -51,23 +47,23 @@ export function OpenSlotsForm({
     return (
         <Form onSubmit={() => form.put(routes.openSlots, { preserveScroll: true, onError: goToFirstError })}>
             <p>
-                Escolha uma data entre {formatDate(openingWindow.from)} e {formatDate(openingWindow.until)} e marque os
+                Escolha uma data entre {formatDate(slotWindow.from)} e {formatDate(slotWindow.until)} e marque os
                 horários em que você está disponível.
             </p>
             <Calendar
                 label="Datas para abrir horários"
-                startAt={openingWindow.from}
+                startAt={slotWindow.from}
                 marks={marks}
                 legend={{ marked: 'Dias com horários seus', blocked: 'Fora do período para abrir horários' }}
                 chosen={day}
-                canChoose={(date) => date >= openingWindow.from && date <= openingWindow.until}
+                canChoose={(date) => date >= slotWindow.from && date <= slotWindow.until}
                 onChoose={choose}
             />
             {day && (
                 <>
                     <FieldGroup
                         label={`Horários de ${formatLongDate(day)}`}
-                        error={form.errors.day ?? form.errors.times}
+                        error={form.errors.day ?? errorFor(form.errors, 'times')}
                     >
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {slotTimes.map(({ startsAt, endsAt }) => {

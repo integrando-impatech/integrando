@@ -36,7 +36,7 @@ class TutorController
             ],
             'subjects' => Subject::choices(),
             'teaching' => ['topicIds' => $tutor->topics()->active()->pluck('topics.id'), 'meetLink' => $tutor->meet_link],
-            'openingWindow' => ['from' => SlotTimes::firstDay()->toDateString(), 'until' => SlotTimes::lastDay()->toDateString()],
+            'slotWindow' => ['from' => SlotTimes::firstDay()->toDateString(), 'until' => SlotTimes::lastDay()->toDateString()],
             'slotTimes' => $this->slotTimes(),
             'slots' => $this->slots($tutor),
             'otherTutors' => AvailableTutors::byDay(except: $tutor),

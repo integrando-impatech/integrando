@@ -48,7 +48,7 @@ const empty: TutorData = {
     hours: { total: 0, until: day(-1) },
     subjects,
     teaching: { topicIds: [], meetLink: null },
-    openingWindow: { from: day(3), until: day(21) },
+    slotWindow: { from: day(3), until: day(21) },
     slotTimes: starts.map((startsAt, index) => ({ startsAt, endsAt: ends[index]! })),
     slots: [],
     otherTutors: [],

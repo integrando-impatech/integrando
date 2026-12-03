@@ -80,7 +80,7 @@ class TutorSlotsTest extends TestCase
     #[TestWith(['2026-12-11', true])]
     #[TestWith(['2026-12-29', true])]
     #[TestWith(['2026-12-30', false])]
-    public function test_a_tutor_opens_times_from_3_to_21_days_ahead(string $day, bool $accepted): void
+    public function test_a_tutor_opens_slots_from_3_to_21_days_ahead(string $day, bool $accepted): void
     {
         $answer = $this->openSlots($day, ['10:00', '22:00']);
 
@@ -91,7 +91,7 @@ class TutorSlotsTest extends TestCase
     public function test_the_page_has_the_fixed_times_and_the_days_that_can_be_opened(): void
     {
         $this->get('/tutor')->assertInertia(fn (Page $page) => $page
-            ->where('openingWindow', ['from' => '2026-12-11', 'until' => '2026-12-29'])
+            ->where('slotWindow', ['from' => '2026-12-11', 'until' => '2026-12-29'])
             ->where('slotTimes', fn ($times) => collect($times)->pluck('startsAt')->all() === [
                 '07:00', '08:30', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30', '22:00',
             ])
@@ -105,7 +105,7 @@ class TutorSlotsTest extends TestCase
         $this->openSlots('2026-12-12', [$time])->assertSessionHasErrors('times.0');
     }
 
-    public function test_saving_a_date_replaces_its_free_times_and_keeps_the_booked_ones(): void
+    public function test_saving_a_date_replaces_its_free_slots_and_keeps_the_booked_ones(): void
     {
         $this->slot('2026-12-12 08:30');
         $kept = $this->slot('2026-12-12 10:00');
@@ -122,7 +122,7 @@ class TutorSlotsTest extends TestCase
         $this->assertSlots(['2026-12-12 14:30 booked', '2026-12-13 08:30 free']);
     }
 
-    public function test_a_tutor_removes_a_free_time(): void
+    public function test_a_tutor_removes_a_free_slot(): void
     {
         $slot = $this->slot('2026-12-08 16:00');
         $this->lesson($slot, ['cancelled_at' => '2026-12-01 10:00']);
@@ -133,7 +133,7 @@ class TutorSlotsTest extends TestCase
         $this->assertSame(0, Lesson::count());
     }
 
-    public function test_a_time_with_an_active_lesson_or_that_started_stays(): void
+    public function test_a_slot_with_an_active_lesson_or_that_started_stays(): void
     {
         $booked = $this->slot('2026-12-12 10:00');
         $this->lesson($booked);
@@ -147,7 +147,7 @@ class TutorSlotsTest extends TestCase
         $this->assertSame(2, AvailabilitySlot::count());
     }
 
-    public function test_a_tutor_never_sees_or_changes_the_times_of_another_tutor(): void
+    public function test_a_tutor_never_sees_or_changes_the_slots_of_another_tutor(): void
     {
         $other = User::factory()->tutor()->create(['name' => 'Another Tutor']);
         $slot = AvailabilitySlot::factory()->for($other, 'tutor')->at('2026-12-12 10:00')->create();

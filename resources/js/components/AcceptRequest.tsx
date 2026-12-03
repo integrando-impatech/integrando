@@ -59,7 +59,7 @@ export function AcceptRequest({ request, slots }: { request: PendingLessonReques
                 Aceitar
             </Button>
             {open && (
-                <Modal title={`Aceitar o pedido de ${request.student.name}`} onClose={() => setOpen(false)}>
+                <Modal title={`Aceitar a solicitação de ${request.student.name}`} onClose={() => setOpen(false)}>
                     <Form onSubmit={accept}>
                         <p>
                             O aluno prefere: <strong>{formatWish(request)}</strong>.
@@ -72,7 +72,7 @@ export function AcceptRequest({ request, slots }: { request: PendingLessonReques
                                 {fitting.length > 0 && (
                                     <div>
                                         <p className="mb-2 text-sm font-semibold text-green-800">
-                                            Combinam com o pedido
+                                            Combinam com a solicitação
                                         </p>
                                         {choicesOf(fitting)}
                                     </div>

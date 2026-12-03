@@ -21,19 +21,19 @@ class LoginTest extends TestCase
 
     public function test_a_password_of_the_old_site_works(): void
     {
-        User::factory()->create(['email' => 'ana@gmail.com']);
+        User::factory()->create(['email' => 'ana@example.com']);
 
         // The old site saved this text for the password "antiga".
         User::query()->update(['password' => '$2y$10$mv.vBMWJIjSXwcliY/Rn5ewbPvbteaJhs3FZ4uK52MJN41Kc2YFbi']);
 
-        $this->login('ana@gmail.com', 'antiga')->assertRedirect('/aluno');
+        $this->login('ana@example.com', 'antiga')->assertRedirect('/aluno');
     }
 
     public function test_the_address_works_in_capital_letters_and_with_spaces(): void
     {
-        User::factory()->create(['email' => 'ana@gmail.com']);
+        User::factory()->create(['email' => 'ana@example.com']);
 
-        $this->login(' Ana@Gmail.com ')->assertRedirect('/aluno');
+        $this->login(' Ana@Example.com ')->assertRedirect('/aluno');
     }
 
     public function test_a_person_goes_to_the_page_they_asked_for_first(): void
@@ -46,9 +46,9 @@ class LoginTest extends TestCase
 
     public function test_a_wrong_password_and_an_unknown_address_give_the_same_message(): void
     {
-        User::factory()->create(['email' => 'ana@gmail.com']);
+        User::factory()->create(['email' => 'ana@example.com']);
 
-        foreach (['ana@gmail.com', 'nobody@gmail.com'] as $email) {
+        foreach (['ana@example.com', 'nobody@example.com'] as $email) {
             $this->login($email, 'wrong-password')->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
         }
 
@@ -72,6 +72,17 @@ class LoginTest extends TestCase
 
         $this->travel(40)->seconds();
         $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->login($user->email)->assertRedirect('/aluno');
+    }
+
+    public function test_similar_unicode_addresses_cannot_match_an_account(): void
+    {
+        User::factory()->create(['email' => 'ana@example.com']);
+
+        foreach (["an\u{00AD}a@example.com", "an\u{200D}a@example.com", 'ãna@example.com', 'ａna@example.com'] as $variant) {
+            $this->login($variant)->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
+        }
+
+        $this->assertGuest();
     }
 
     public function test_a_suspended_person_sees_until_when_the_suspension_lasts(): void

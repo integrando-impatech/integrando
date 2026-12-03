@@ -8,8 +8,8 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The proxy of the server says that visitors use http, although they use https.
- * APP_URL is right, so it decides for every address, cookie and signed link.
+ * Always derive the request scheme from APP_URL, so addresses, cookies and signed links use https
+ * whenever APP_URL does.
  */
 class ForceHttps
 {

@@ -14,7 +14,9 @@ use Inertia\Response;
 
 class PasswordController
 {
-    public const string RULES = 'required|string|min:8|max:72|confirmed';
+    public const string PASSWORD = 'required|string|min:8|max:72';
+
+    public const string RULES = self::PASSWORD.'|confirmed';
 
     public function forgot(): Response
     {
@@ -23,7 +25,7 @@ class PasswordController
 
     public function sendLink(Request $request): RedirectResponse
     {
-        $email = Str::lower($request->validate(['email' => 'required|email|max:200'])['email']);
+        $email = Str::lower($request->validate(['email' => 'required|email:filter|max:200'])['email']);
         EmailLimit::count($email);
         SendPasswordLink::dispatch($email);
 

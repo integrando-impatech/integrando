@@ -9,7 +9,7 @@ return [
 
     /*
      * The proxies whose X-Forwarded-For header gives the address of the visitor, separated by
-     * commas. Their other headers are never used, because the server's proxy says "http" for https.
+     * commas. Only that header is trusted; APP_URL decides the scheme.
      */
     'trusted_proxies' => env('TRUSTED_PROXIES') ? explode(',', env('TRUSTED_PROXIES')) : [],
 

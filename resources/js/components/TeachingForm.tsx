@@ -1,7 +1,7 @@
 import { faFloppyDisk } from '@fortawesome/free-solid-svg-icons';
 import { useForm } from '@inertiajs/react';
 
-import { goToFirstError } from '../forms';
+import { errorFor, goToFirstError } from '../forms';
 import { routes } from '../routes';
 import type { TeachingForm as Fields, TutorData } from '../types/pages';
 import { Button } from './Button';
@@ -19,7 +19,7 @@ export function TeachingForm({ subjects, teaching }: Pick<TutorData, 'subjects' 
 
     return (
         <Form onSubmit={() => form.put(routes.teaching, { preserveScroll: true, onError: goToFirstError })}>
-            <FieldGroup label="Conteúdos que você pode ensinar" error={form.errors.topic_ids}>
+            <FieldGroup label="Conteúdos que você pode ensinar" error={errorFor(form.errors, 'topic_ids')}>
                 <div className="space-y-5">
                     {subjects.map((subject) => (
                         <fieldset

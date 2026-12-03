@@ -61,8 +61,8 @@ class EmailTest extends TestCase
     {
         config(['integrando.mail_copy_to' => 'project@example.com']);
 
-        Mail::to('someone@gmail.com')->sendNow($this->notice());
-        Mail::to('someone@gmail.com')->sendNow($this->accessLink());
+        Mail::to('someone@example.com')->sendNow($this->notice());
+        Mail::to('someone@example.com')->sendNow($this->accessLink());
 
         [$notice, $accessLink] = $this->newEmails();
         $this->assertSame('project@example.com', $notice->getBcc()[0]->getAddress());
@@ -71,7 +71,7 @@ class EmailTest extends TestCase
 
     public function test_the_queue_hides_an_access_link(): void
     {
-        Mail::to('someone@gmail.com')->queue($this->accessLink());
+        Mail::to('someone@example.com')->queue($this->accessLink());
 
         $this->assertSame(1, DB::table('jobs')->count());
         $this->assertStringNotContainsString('secret-link', DB::table('jobs')->value('payload'));
@@ -83,7 +83,7 @@ class EmailTest extends TestCase
         $this->app['env'] = 'staging';
         $this->app->getProvider(AppServiceProvider::class)->boot();
 
-        Mail::to('someone@gmail.com')->cc('other@gmail.com')->sendNow($this->notice());
+        Mail::to('someone@example.com')->cc('other@example.com')->sendNow($this->notice());
 
         [$email] = $this->newEmails();
         $this->assertSame(['staging@example.com'], array_map(fn ($address) => $address->getAddress(), $email->getTo()));
@@ -92,7 +92,7 @@ class EmailTest extends TestCase
 
     public function test_text_that_a_person_typed_cannot_add_html(): void
     {
-        Mail::to('someone@gmail.com')->sendNow($this->notice('<b>Ana</b> <script>alert(1)</script>'));
+        Mail::to('someone@example.com')->sendNow($this->notice('<b>Ana</b> <script>alert(1)</script>'));
 
         [$email] = $this->newEmails();
         $this->assertStringNotContainsString('<b>Ana', $email->getHtmlBody());

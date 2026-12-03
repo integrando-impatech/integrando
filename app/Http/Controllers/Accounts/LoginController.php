@@ -31,13 +31,14 @@ class LoginController
         $request->validate(['email' => 'required|string', 'password' => 'required|string']);
 
         $email = Str::lower($request->input('email'));
-        $attempts = 'login:'.$email.'|'.$request->ip();
+        $attempts = 'login:'.hash('sha256', $email.'|'.$request->ip());
 
         if (RateLimiter::hit($attempts, 60) > self::ATTEMPTS) {
-            $this->refuse('Muitas tentativas. Espere '.RateLimiter::availableIn($attempts).' segundos e tente de novo.');
+            $seconds = max(1, RateLimiter::availableIn($attempts));
+            $this->refuse("Muitas tentativas. Espere {$seconds} segundos e tente de novo.");
         }
 
-        $user = User::firstWhere('email', $email);
+        $user = User::findByEmail($email);
 
         if (! Hash::check($request->input('password'), $user?->password ?? self::NO_PASSWORD)) {
             $this->refuse('E-mail ou senha incorretos.');

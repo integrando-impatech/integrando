@@ -50,7 +50,7 @@ The pages have no automated browser tests, so you check these points.
 
 Add screenshots of the new page beside the old page, at 390 and 1280 pixels.
 
-**Use invented data only.** Real data includes minors, and this repository is public. Never put a real name, email address, phone number or message in the code, in an example or in a screenshot. Invented addresses end in `@example.com`. Take the screenshots of the new page in the preview. If an old page shows a real person, cover the data before you publish the image.
+**Use invented data only.** Real data includes minors, and this repository is public. Never put a real name, email address, phone number or message in the code, in an example or in a screenshot (the public project history on the timeline is the only exception, naming the people who started the project). Invented addresses end in `@example.com`. Take the screenshots of the new page in the preview. If an old page shows a real person, cover the data before you publish the image.
 
 ## Check staging
 

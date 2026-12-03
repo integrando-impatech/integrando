@@ -61,7 +61,7 @@ class FillDemoTest extends TestCase
 
     public function test_it_refuses_to_run_when_there_are_other_accounts(): void
     {
-        $person = User::factory()->create();
+        $person = User::factory()->create(['email' => 'other@example.com']);
 
         $this->artisan('demo:fill')->assertFailed();
 

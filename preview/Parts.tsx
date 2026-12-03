@@ -1,4 +1,4 @@
-import { faCalendarCheck, faInbox, faPlus, faUsers } from '@fortawesome/free-solid-svg-icons';
+import { faCalendarCheck, faInbox, faPlus, faTrash, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { type ReactNode, useState } from 'react';
 
 import { Accordion } from '../resources/js/components/Accordion';
@@ -6,15 +6,24 @@ import { Alert } from '../resources/js/components/Alert';
 import { Badge } from '../resources/js/components/Badge';
 import { Button } from '../resources/js/components/Button';
 import { Calendar, type DayMark } from '../resources/js/components/Calendar';
+import { CancelLesson } from '../resources/js/components/CancelLesson';
 import { Card, NumberCard } from '../resources/js/components/Card';
+import { ConfirmButton } from '../resources/js/components/ConfirmButton';
+import { ContactDetails } from '../resources/js/components/ContactDetails';
+import { EmailForm } from '../resources/js/components/EmailForm';
 import { Checkbox, Choice, FieldGroup, Select, TextArea, TextField } from '../resources/js/components/Field';
 import { CardGrid, Detail, EmptyState, LessonCard } from '../resources/js/components/LessonCard';
 import { Modal } from '../resources/js/components/Modal';
+import { PdfButton } from '../resources/js/components/PdfButton';
+import { PersonFields, PlaceAndEducationFields } from '../resources/js/components/PersonalFields';
+import { ArrowLink, Highlight, HighlightTitle, Invitation } from '../resources/js/components/Showcase';
+import { SubjectNumbersList } from '../resources/js/components/SubjectNumbersList';
 import { Cell, Table } from '../resources/js/components/Table';
+import { TextLink } from '../resources/js/components/TextLink';
 import { PageBanner, SectionTitle } from '../resources/js/components/Titles';
 import { TutorsCalendar } from '../resources/js/components/TutorsCalendar';
-import type { Day } from '../resources/js/types/pages';
-import { day, mathematics } from './data';
+import type { AccountFields, Day } from '../resources/js/types/pages';
+import { ana, bruno, day, lessonTime, mathematics, subjectNumbers } from './data';
 
 const options = [
     { value: 'a', label: 'Logaritmos' },
@@ -28,6 +37,15 @@ export function Parts() {
     const [checked, setChecked] = useState(true);
     const [modal, setModal] = useState(false);
     const [chosen, setChosen] = useState<Day | ''>(day(4));
+    const [person, setPerson] = useState<AccountFields>({
+        name: ana.name,
+        phone: '(21) 99999-0000',
+        state: 'RJ',
+        city: 'Rio de Janeiro',
+        education_level: 'undergraduate',
+        school_year: '2º',
+        course: 'Matemática',
+    });
 
     return (
         <>
@@ -246,6 +264,91 @@ export function Parts() {
                         <Use name="An admin sees the days with available tutors and opens one">
                             <TutorsCalendar days={[{ day: day(3), count: 9 }]} onChoose={setChosen} />
                         </Use>
+                    </div>
+                </Part>
+
+                <Part name="TextLink, ContactDetails, ConfirmButton, CancelLesson and PdfButton">
+                    <div className="space-y-6">
+                        <p>
+                            Link no texto: <TextLink href="/componentes">Voltar ao início</TextLink>
+                        </p>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Card title="Com telefone">
+                                <ContactDetails person={ana} />
+                            </Card>
+                            <Card title="Sem telefone">
+                                <ContactDetails person={bruno} />
+                            </Card>
+                        </div>
+                        <div className="flex flex-wrap items-start gap-6">
+                            <ConfirmButton
+                                label="Remover horário"
+                                icon={faTrash}
+                                title="Remover este horário?"
+                                confirm="Sim, remover"
+                                action="/componentes"
+                            >
+                                <p>Os alunos deixam de ver este horário.</p>
+                            </ConfirmButton>
+                            <CancelLesson
+                                lesson={{ ...lessonTime(4, '10:00', '11:00'), canCancel: true }}
+                                other="O tutor"
+                                action="/componentes"
+                            />
+                            <CancelLesson
+                                lesson={{ ...lessonTime(0, '14:30', '15:30'), canCancel: false }}
+                                other="O tutor"
+                                action="/componentes"
+                            />
+                            <PdfButton
+                                report={() => ({
+                                    fileName: 'exemplo.pdf',
+                                    title: 'Exemplo',
+                                    lines: ['Pré-visualização'],
+                                    tables: [{ headers: ['Tutor', 'Horas'], rows: [['Carla Dias', '10 h']] }],
+                                })}
+                            />
+                        </div>
+                    </div>
+                </Part>
+
+                <Part name="EmailForm and PersonalFields">
+                    <div className="grid gap-8 lg:grid-cols-2">
+                        <Card title="EmailForm">
+                            <EmailForm action="/componentes" button="Enviar link" />
+                        </Card>
+                        <Card title="PersonalFields">
+                            <div className="space-y-4">
+                                <PersonFields
+                                    values={person}
+                                    errors={{}}
+                                    onChange={(fields) => setPerson((data) => ({ ...data, ...fields }))}
+                                />
+                                <PlaceAndEducationFields
+                                    values={person}
+                                    errors={{}}
+                                    onChange={(fields) => setPerson((data) => ({ ...data, ...fields }))}
+                                    levels={['high_school', 'undergraduate', 'postgraduate']}
+                                />
+                            </div>
+                        </Card>
+                    </div>
+                </Part>
+
+                <Part name="SubjectNumbersList">
+                    <SubjectNumbersList subjects={subjectNumbers} />
+                </Part>
+
+                <Part name="Showcase">
+                    <div className="space-y-6">
+                        <HighlightTitle color="mathematics">Título com destaque</HighlightTitle>
+                        <p className="text-xl font-bold">
+                            Um texto com <Highlight color="computing">destaque</Highlight> colorido.
+                        </p>
+                        <ArrowLink href="/componentes" color="physics">
+                            Ver mais
+                        </ArrowLink>
+                        <Invitation title="Faça parte!" text="Junte-se ao projeto Integrando." button="Começar agora" />
                     </div>
                 </Part>
             </main>

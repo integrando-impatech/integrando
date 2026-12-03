@@ -22,7 +22,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->firstName().' '.fake()->lastName(),
-            'email' => fake()->unique()->userName().'@gmail.com',
+            'email' => fake()->unique()->userName().'@example.com',
             'email_verified_at' => now(),
             'password' => self::$password ??= Hash::make('senha1234'),
             'role' => Role::Student,

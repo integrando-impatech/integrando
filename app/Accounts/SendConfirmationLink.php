@@ -20,7 +20,7 @@ class SendConfirmationLink implements ShouldQueue
 
     public function handle(): void
     {
-        $user = User::firstWhere('email', $this->email);
+        $user = User::findByEmail($this->email);
 
         // A tutor whom an admin created confirms the address when choosing the first password.
         if ($user?->role === Role::Student && ! $user->isConfirmed()) {

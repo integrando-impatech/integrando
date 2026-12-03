@@ -59,11 +59,7 @@ export default function Tutor(props: TutorData) {
             <div id="horarios" className="scroll-mt-16">
                 <Section title="Seus Horários de Atendimento">
                     <Card>
-                        <OpenSlotsForm
-                            openingWindow={props.openingWindow}
-                            slotTimes={props.slotTimes}
-                            slots={props.slots}
-                        />
+                        <OpenSlotsForm slotWindow={props.slotWindow} slotTimes={props.slotTimes} slots={props.slots} />
                     </Card>
                 </Section>
             </div>
@@ -77,7 +73,7 @@ export default function Tutor(props: TutorData) {
                     </CardGrid>
                 ) : (
                     <EmptyState icon={faCalendarXmark} title="Você não tem aulas agendadas">
-                        Abra horários e veja os pedidos de aulas para ajudar mais alunos.
+                        Abra horários e veja as solicitações de aulas para ajudar mais alunos.
                     </EmptyState>
                 )}
             </Section>

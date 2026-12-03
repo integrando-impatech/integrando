@@ -105,8 +105,36 @@ if (page) {
             void pressButtons(press);
         },
     });
+} else if (location.pathname === '/componentes') {
+    const partsPage = {
+        component: 'Parts',
+        props: { auth: { user: null }, errors: {} },
+        url: '/componentes',
+        version: null,
+        flash: {},
+        rescuedProps: [],
+        rememberedState: {},
+    };
+
+    void createInertiaApp({
+        page: partsPage,
+        title: () => 'Components | Preview',
+        resolve: () => Parts,
+        http: {
+            async request() {
+                await new Promise((resolve) => setTimeout(resolve, 400));
+
+                return {
+                    status: 200,
+                    headers: { 'x-inertia': 'true', 'content-type': 'application/json' },
+                    data: JSON.stringify(partsPage),
+                };
+            },
+        },
+        setup({ el, App, props }) {
+            createRoot(el!).render(<App {...props} />);
+        },
+    });
 } else {
-    createRoot(document.getElementById('app')!).render(
-        location.pathname === '/componentes' ? <Parts /> : <List pages={pages} />,
-    );
+    createRoot(document.getElementById('app')!).render(<List pages={pages} />);
 }

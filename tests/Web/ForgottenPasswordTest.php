@@ -15,11 +15,11 @@ class ForgottenPasswordTest extends TestCase
 
     public function test_a_person_chooses_a_new_password_and_logs_in(): void
     {
-        $user = User::factory()->create(['email' => 'ana@gmail.com']);
+        $user = User::factory()->create(['email' => 'ana@example.com']);
 
-        $link = $this->askForLink('Ana@gmail.com');
+        $link = $this->askForLink('Ana@example.com');
         $this->get($link)->assertInertia(fn (Page $page) => $page
-            ->component('ResetPassword')->where('link', 'valid')->where('email', 'ana@gmail.com'));
+            ->component('ResetPassword')->where('link', 'valid')->where('email', 'ana@example.com'));
 
         $this->choose($link, 'newpass8')->assertRedirect('/entrar');
 
@@ -29,34 +29,45 @@ class ForgottenPasswordTest extends TestCase
 
     public function test_the_answer_is_the_same_for_every_address(): void
     {
-        User::factory()->create(['email' => 'ana@gmail.com']);
+        User::factory()->create(['email' => 'ana@example.com']);
 
         $answers = array_map(function (string $email) {
             $answer = $this->post('/esqueci-a-senha', ['email' => $email]);
 
             return [$answer->status(), $answer->headers->get('Location'), session()->pull('inertia.flash_data')];
-        }, ['ana@gmail.com', 'unknown@gmail.com']);
+        }, ['ana@example.com', 'unknown@example.com']);
 
         $this->assertNotNull($answers[0][2]);
         $this->assertSame($answers[0], $answers[1]);
-        $this->assertSame([], $this->newEmailTo('ana@gmail.com')->getBcc());
+        $this->assertSame([], $this->newEmailTo('ana@example.com')->getBcc());
     }
 
     public function test_an_address_has_a_limit_of_emails_per_minute(): void
     {
         for ($request = 1; $request <= 3; $request++) {
-            $this->post('/esqueci-a-senha', ['email' => 'ana@gmail.com'])->assertSessionHasNoErrors();
+            $this->post('/esqueci-a-senha', ['email' => 'ana@example.com'])->assertSessionHasNoErrors();
         }
 
-        $this->post('/esqueci-a-senha', ['email' => 'ana@gmail.com'])->assertSessionHasErrors('email');
-        $this->post('/esqueci-a-senha', ['email' => 'other@gmail.com'])->assertSessionHasNoErrors();
+        $this->post('/esqueci-a-senha', ['email' => 'ana@example.com'])->assertSessionHasErrors('email');
+        $this->post('/esqueci-a-senha', ['email' => 'other@example.com'])->assertSessionHasNoErrors();
+    }
+
+    public function test_similar_unicode_addresses_cannot_bypass_the_email_limit(): void
+    {
+        User::factory()->create(['email' => 'ana@example.com']);
+
+        foreach (['ãna@example.com', 'ａna@example.com', "an\u{200D}a@example.com", 'ᴀna@example.com', 'ªna@example.com'] as $variant) {
+            $this->post('/esqueci-a-senha', ['email' => $variant])->assertSessionHasErrors('email');
+        }
+
+        $this->assertSame([], $this->newEmails());
     }
 
     public function test_the_link_works_for_one_hour_and_only_once(): void
     {
         $this->freezeSecond();
-        User::factory()->create(['email' => 'ana@gmail.com']);
-        $link = $this->askForLink('ana@gmail.com');
+        User::factory()->create(['email' => 'ana@example.com']);
+        $link = $this->askForLink('ana@example.com');
 
         $this->travel(61)->minutes();
         $this->get($link)->assertInertia(fn (Page $page) => $page->where('link', 'invalid')->where('email', null));
@@ -65,13 +76,13 @@ class ForgottenPasswordTest extends TestCase
         $this->travel(-2)->minutes();
         $this->choose($link, 'newpass8')->assertRedirect('/entrar');
         $this->choose($link, 'another-one')->assertRedirectContains('/redefinir-senha');
-        $this->post('/entrar', ['email' => 'ana@gmail.com', 'password' => 'newpass8'])->assertRedirect('/aluno');
+        $this->post('/entrar', ['email' => 'ana@example.com', 'password' => 'newpass8'])->assertRedirect('/aluno');
     }
 
     public function test_the_new_password_has_at_least_8_characters_and_is_typed_twice(): void
     {
-        User::factory()->create(['email' => 'ana@gmail.com']);
-        $link = $this->askForLink('ana@gmail.com');
+        User::factory()->create(['email' => 'ana@example.com']);
+        $link = $this->askForLink('ana@example.com');
 
         $this->choose($link, '1234567')->assertSessionHasErrors('password');
         $this->choose($link, '12345678', 'different')->assertSessionHasErrors('password');

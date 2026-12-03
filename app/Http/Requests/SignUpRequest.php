@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\EducationLevel;
+use App\Http\Controllers\Accounts\PasswordController;
 
 class SignUpRequest extends PersonalDataRequest
 {
@@ -15,8 +16,8 @@ class SignUpRequest extends PersonalDataRequest
     {
         return [
             ...parent::rules(),
-            'email' => ['required', 'email', 'max:200', 'regex:/@gmail\.com$/'],
-            'password' => 'required|string|min:8|max:72',
+            'email' => ['required', 'email:filter', 'max:200', 'regex:/@gmail\.com$/'],
+            'password' => PasswordController::PASSWORD,
             'referral_code' => 'nullable|string|exists:referral_links,code',
             'terms' => 'accepted',
         ];
