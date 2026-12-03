@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Query;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -97,16 +98,15 @@ class ExtensionHours
 
     private static function slots(?CarbonImmutable $from, CarbonImmutable $until): Builder
     {
-        $lastLesson = Lesson::whereColumn('availability_slot_id', 'availability_slots.id')->latest('id')->limit(1);
+        // With "order by id desc limit 1", MySQL sometimes reads all the lessons again for each slot.
+        $lastLesson = Lesson::selectRaw('max(id)')->whereColumn('availability_slot_id', 'availability_slots.id');
 
-        return AvailabilitySlot::where('ends_at', '<=', now())
+        return AvailabilitySlot::leftJoin('lessons as last_lesson', fn (JoinClause $join) => $join->where('last_lesson.id', '=', $lastLesson))
+            ->where('ends_at', '<=', now())
             ->where('starts_at', '<', $until)
             ->when($from, fn (Builder $slots) => $slots->where('starts_at', '>=', $from))
-            ->select('id', 'tutor_id', 'starts_at', 'ends_at')
-            ->withExists('activeLesson as given')
-            ->addSelect([
-                'last_cancelled_at' => $lastLesson->clone()->select('cancelled_at'),
-                'last_cancelled_by_id' => $lastLesson->clone()->select('cancelled_by_id'),
-            ]);
+            ->select('availability_slots.id', 'tutor_id', 'starts_at', 'ends_at')
+            ->addSelect('last_lesson.cancelled_at as last_cancelled_at', 'last_lesson.cancelled_by_id as last_cancelled_by_id')
+            ->withExists('activeLesson as given');
     }
 }

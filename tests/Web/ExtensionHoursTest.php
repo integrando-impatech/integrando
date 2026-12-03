@@ -8,6 +8,7 @@ use App\Models\Subject;
 use App\Models\Topic;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Page;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -126,6 +127,30 @@ class ExtensionHoursTest extends TestCase
             ['id' => $this->tutor->id, 'name' => 'Carla Dias', 'email' => 'carla@example.com', 'lessons' => 0, 'unusedSlots' => 1, 'hours' => 1],
             ['id' => $none->id, 'name' => 'Alan Reis', 'email' => $none->email, 'lessons' => 0, 'unusedSlots' => 0, 'hours' => 0],
         ]));
+    }
+
+    /** The rows arrive at once, as in an import, so MySQL has no statistics about them yet. */
+    public function test_a_year_of_100_tutors_with_300_slots_takes_less_than_1_second(): void
+    {
+        $topic = Topic::factory()->create();
+        $times = array_map(fn (int $days) => [
+            'starts_at' => today()->subDays($days)->setTime(10, 0),
+            'ends_at' => today()->subDays($days)->setTime(11, 0),
+        ], range(1, 300));
+
+        foreach (User::factory()->tutor()->count(100)->create() as $tutor) {
+            AvailabilitySlot::insert(array_map(fn (array $time) => ['tutor_id' => $tutor->id, ...$time], $times));
+        }
+
+        Lesson::insertUsing(
+            ['availability_slot_id', 'subject_id', 'topic_id', 'cancelled_at'],
+            AvailabilitySlot::whereRaw('id % 3 > 0')->selectRaw('id, ?, ?, if(id % 3 = 1, starts_at, null)', [$topic->subject_id, $topic->id]),
+        );
+        DB::statement('set session max_execution_time = 1000');
+
+        $tutors = $this->actingAs($this->admin)->get('/admin/horas?inicio=2025-12-08&fim=2026-12-08')->assertOk()->inertiaProps('tutors');
+
+        $this->assertSame([10000, 10000], [array_sum(array_column($tutors, 'lessons')), array_sum(array_column($tutors, 'unusedSlots'))]);
     }
 
     #[TestWith(['2026-12-05', '2026-12-04'])]
