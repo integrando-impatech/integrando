@@ -2,8 +2,6 @@ name: Checks
 
 on:
   pull_request:
-  # The deploys run these checks first.
-  workflow_call:
 
 concurrency:
   group: checks-${{ github.ref }}
