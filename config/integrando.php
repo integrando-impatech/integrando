@@ -3,6 +3,11 @@
 return [
 
     /*
+     * Whom people contact when the site can't help them.
+     */
+    'contact' => 'extensao@impatech.edu.br',
+
+    /*
      * The proxies whose X-Forwarded-For header gives the address of the visitor, separated by
      * commas. Their other headers are never used, because the server's proxy says "http" for https.
      */

@@ -87,6 +87,16 @@ class User extends Authenticatable
         return $this->email_verified_at !== null;
     }
 
+    /** The education in the shape that the pages receive. */
+    public function education(): array
+    {
+        return [
+            'educationLevel' => $this->education_level,
+            'schoolYear' => $this->school_year,
+            'course' => $this->course,
+        ];
+    }
+
     public function firstName(): string
     {
         return Str::before(trim($this->name), ' ');
