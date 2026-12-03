@@ -54,7 +54,6 @@ export type Numbers = { offeredNow: number; offeredEver: number; lessonsGiven: n
 
 export type SubjectNumbers = SubjectName & Numbers & { id: number; topics: (Topic & Numbers)[] };
 
-/** How many tutors are available on a day. */
 export type TutorsOnDay = { day: Day; count: number };
 
 /* Visitor and account pages */
@@ -259,7 +258,8 @@ export type NewPasswordForm = { password: string };
 
 export type SuspendForm = { days: string };
 
-export type RemoveAccountForm = { email: string };
+/** The server can also refuse the account itself, such as a tutor with past slots. */
+export type RemoveAccountForm = { email: string; account?: never };
 
 export type NewTutorForm = AccountFields & { email: string };
 

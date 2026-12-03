@@ -10,7 +10,7 @@ type FieldProps = {
 };
 
 const inputLook =
-    'w-full rounded-lg border bg-white px-4 py-2.5 text-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600 read-only:bg-neutral-100';
+    'w-full rounded-lg border bg-white px-4 py-2.5 text-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600 [&[readonly]]:bg-neutral-100';
 
 const borderOf = (error?: string) => (error ? 'border-red-700' : 'border-neutral-400');
 
@@ -116,7 +116,7 @@ export function TextArea({ label, error, hint, value, onChange, maxLength, ...in
     );
 }
 
-export type Option<Value extends string | number> = { value: Value; label: string };
+type Option<Value extends string | number> = { value: Value; label: string };
 
 type SelectProps<Value extends string | number> = FieldProps & {
     value: Value | '' | null;
@@ -201,10 +201,53 @@ export function FieldGroup({ label, error, children }: { label: string; error?: 
     const id = useId();
 
     return (
-        <fieldset aria-describedby={error ? `${id}-error` : undefined}>
+        <fieldset
+            aria-describedby={error ? `${id}-error` : undefined}
+            aria-invalid={error ? true : undefined}
+            tabIndex={error ? -1 : undefined}
+        >
             <legend className="mb-2 font-medium text-secondary-dark">{label}</legend>
             {children}
             <Messages id={id} error={error} />
         </fieldset>
+    );
+}
+
+/** A small box that a person presses to choose it, such as a time. */
+export function Choice({
+    type,
+    name,
+    label,
+    checked,
+    onChange,
+    disabled,
+}: {
+    type: 'radio' | 'checkbox';
+    name: string;
+    label: string;
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+    disabled?: boolean;
+}) {
+    return (
+        <label
+            className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky-700 ${
+                disabled
+                    ? 'border-neutral-200 bg-neutral-100 text-neutral-600'
+                    : checked
+                      ? 'cursor-pointer border-secondary-darker bg-primary/40 font-semibold'
+                      : 'cursor-pointer border-neutral-300 bg-white hover:border-secondary-darker'
+            }`}
+        >
+            <input
+                type={type}
+                name={name}
+                checked={checked}
+                disabled={disabled}
+                onChange={(event) => onChange(event.target.checked)}
+                className="size-4 shrink-0 accent-secondary-darker outline-none"
+            />
+            {label}
+        </label>
     );
 }

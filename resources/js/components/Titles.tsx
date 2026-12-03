@@ -33,7 +33,6 @@ export function SectionTitle({ children }: { children: string }) {
     );
 }
 
-/** A part of a page with its title. */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="mx-auto w-full max-w-6xl px-4 py-8">

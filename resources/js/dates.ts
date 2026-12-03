@@ -1,4 +1,4 @@
-import type { Day, Moment, Weekday } from './types/pages';
+import type { Day, Moment, Time, Weekday } from './types/pages';
 
 /*
  * The site shows every date in the time of São Paulo, whatever the time zone of the browser is.
@@ -66,6 +66,30 @@ export const weekdayNames: Record<Weekday, string> = {
     saturday: 'Sábado',
     sunday: 'Domingo',
 };
+
+type Wish = { weekday: Weekday | null; fromTime: Time | null; untilTime: Time | null };
+
+/** Sábado, das 10h00 às 12h00 */
+export function formatWish({ weekday, fromTime, untilTime }: Wish) {
+    const from = fromTime?.replace(':', 'h');
+    const until = untilTime?.replace(':', 'h');
+    const hours =
+        from && until ? `das ${from} às ${until}` : from ? `a partir das ${from}` : until ? `até as ${until}` : null;
+
+    return [weekday ? weekdayNames[weekday] : 'Qualquer dia', hours ?? 'qualquer horário'].join(', ');
+}
+
+/** Whether a slot is inside the weekday and the hours that the student prefers. */
+export function fitsWish(slot: { startsAt: Moment; endsAt: Moment }, { weekday, fromTime, untilTime }: Wish) {
+    const weekdays = Object.keys(weekdayNames);
+    const day = weekdays[(weekdayIndex(dayOf(slot.startsAt)) + 6) % 7];
+
+    return (
+        (!weekday || weekday === day) &&
+        (!fromTime || slot.startsAt.slice(11, 16) >= fromTime) &&
+        (!untilTime || (dayOf(slot.endsAt) === dayOf(slot.startsAt) && slot.endsAt.slice(11, 16) <= untilTime))
+    );
+}
 
 const toDay = (date: Date) =>
     new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', dateStyle: 'short' }).format(date) as Day;

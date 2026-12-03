@@ -57,7 +57,7 @@ export function AccountLayout({ title, icon, children }: { title: string; icon: 
                 <Link href={routes.home} className="mx-auto block w-fit">
                     <img src={logo} alt="Integrando" width={258} height={44} className="h-11 w-auto" />
                 </Link>
-                <h1 className="mt-8 mb-6 text-center text-3xl font-bold text-neutral-800">
+                <h1 className="mt-8 mb-6 text-center text-3xl font-bold text-balance text-neutral-800">
                     <Icon icon={icon} className="mr-2 text-computing" />
                     {title}
                 </h1>

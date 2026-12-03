@@ -1,5 +1,5 @@
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 
 import { Icon } from './Icon';
 
@@ -8,7 +8,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     const dialog = useRef<HTMLDialogElement>(null);
     const titleId = useId();
 
-    useEffect(() => {
+    // The browser only returns the focus when the dialog closes before React removes it.
+    useLayoutEffect(() => {
         const element = dialog.current;
         element?.showModal();
 

@@ -3,6 +3,7 @@ import { faComments, faEnvelope, faFileLines } from '@fortawesome/free-solid-svg
 import type { ReactNode } from 'react';
 
 import { publicFile } from '../routes';
+import { ContactAddress } from './ContactAddress';
 import { Icon } from './Icon';
 
 const networks = [
@@ -39,9 +40,7 @@ export function Footer() {
                 <Column>
                     <Title>Contato</Title>
                     <p>
-                        <a href="mailto:extensao@impatech.edu.br" className="underline">
-                            <Icon icon={faEnvelope} /> extensao@impatech.edu.br
-                        </a>
+                        <Icon icon={faEnvelope} /> <ContactAddress />
                     </p>
                     <p className="pb-6">
                         <a

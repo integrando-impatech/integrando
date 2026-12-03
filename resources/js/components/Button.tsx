@@ -18,9 +18,18 @@ type Props = {
     small?: boolean;
     icon?: IconDefinition;
 } & (
-    | { href: string; loading?: never; disabled?: never; onClick?: never; type?: never }
+    | {
+          href: string;
+          /** The link to the state that the page already shows. */
+          current?: boolean;
+          loading?: never;
+          disabled?: never;
+          onClick?: never;
+          type?: never;
+      }
     | {
           href?: never;
+          current?: never;
           /** A request runs. Nobody can press the button again until it ends. */
           loading?: boolean;
           disabled?: boolean;
@@ -35,6 +44,7 @@ export function Button({
     small,
     icon,
     href,
+    current,
     loading,
     disabled,
     onClick,
@@ -49,7 +59,7 @@ export function Button({
     );
 
     return href !== undefined ? (
-        <Link href={href} className={className}>
+        <Link href={href} aria-current={current || undefined} className={className}>
             {content}
         </Link>
     ) : (
