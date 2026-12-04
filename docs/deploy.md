@@ -113,4 +113,10 @@ cd integrando-staging/current
 
 `demo:fill` creates the invented accounts of staging. On the live site, `admin:create` creates the first admin.
 
-The details of each deploy are in `integrando-staging/storage/logs/deploy.log` or `integrando-production/storage/logs/deploy.log`. The errors of the site are in the same folder. `schedule-<date>.log` gets one line each minute while the scheduled task runs.
+The details of each deploy are in `integrando-staging/storage/logs/deploy.log` or `integrando-production/storage/logs/deploy.log`. The errors of the site are in the same folder.
+
+## Check the scheduled task
+
+The scheduled task sends the emails that wait in the queue, so no email leaves while it is stopped. The first deploy of a site installs it. Every later deploy ends with its record, such as `The scheduled task ran in 60 of the last 60 minutes.` The line is in the step **Upload the release and publish it**.
+
+A lower number is a warning on the page of the deploy. It is normal in the first hour after the first deploy. Later, look at `schedule-<date>.log` in the folder of the logs, which gets one line each minute while the task runs. If the server doesn't run the task, tell a maintainer.
