@@ -79,6 +79,10 @@ Emails wait in a queue. This command sends them and writes each one to `storage/
 php artisan queue:work
 ```
 
+## Deploy
+
+A merge to `main` updates staging, and a published release updates the live site. [docs/deploy.md](docs/deploy.md) explains both and lists the settings that they need.
+
 ## Checks
 
 Every pull request runs these commands.

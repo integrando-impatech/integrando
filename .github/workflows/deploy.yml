@@ -1,0 +1,120 @@
+name: Deploy
+
+# A merge to main updates staging. A published release updates the live site.
+# To publish an earlier release again, run this workflow by hand and choose its tag.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [released]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_type }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build the release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: composer install --no-dev --no-interaction --no-progress
+      - run: npm ci
+      - run: npm run build
+      # The PHP of the server's command line can't run Laravel, so each release brings its own.
+      - name: Add PHP for the commands on the server
+        run: |
+          curl -fsSLo php.tar.gz https://dl.static-php.dev/static-php-cli/common/php-8.5.8-cli-linux-x86_64.tar.gz
+          echo '517a18e0f0874de35669fe134eb3c52508e128a6d1da5bf890760cb800ada410  php.tar.gz' | sha256sum --check
+          tar -xzf php.tar.gz php
+          ./php artisan --version
+      - run: tar -cf release.tar app artisan bootstrap composer.json config database deploy lang php public resources/views routes storage vendor
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Publish on the server
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      url: https://integrando.impatech.edu.br/${{ github.ref_type == 'branch' && 'staging/' || '' }}
+    # The logs are public, so no command may print an address, a path or a user name of the server.
+    env:
+      ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      DEPLOY_BASE: ${{ secrets.DEPLOY_BASE }}
+      ENV_FILE: ${{ secrets.ENV_FILE }}
+      SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      VPN_PASSWORD: ${{ secrets.VPN_PASSWORD }}
+      VPN_PORTAL: ${{ secrets.VPN_PORTAL }}
+      VPN_SUBNET: ${{ secrets.VPN_SUBNET }}
+      VPN_USER: ${{ secrets.VPN_USER }}
+    steps:
+      - name: Check that every secret is set
+        run: |
+          missing=
+          for name in DEPLOY_BASE ENV_FILE SERVER_PASSWORD SSH_HOST SSH_KNOWN_HOSTS SSH_USER VPN_PASSWORD VPN_PORTAL VPN_SUBNET VPN_USER; do
+            [ -n "${!name}" ] || { echo "::error::The environment $ENVIRONMENT has no secret $name."; missing=yes; }
+          done
+          [ -z "$missing" ]
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      - name: Install the VPN and SSH tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq openconnect sshpass
+
+      - name: Connect to the VPN
+        run: |
+          sudo openconnect --protocol=gp --user="$VPN_USER" --passwd-on-stdin --background "$VPN_PORTAL" \
+            <<< "$VPN_PASSWORD" > /dev/null 2>&1 || { echo '::error::The VPN refused the connection.'; exit 1; }
+          for _ in {1..12}; do
+            sudo ip route replace "$VPN_SUBNET" dev tun0 > /dev/null 2>&1 || true
+            nc -z -w 2 "$SSH_HOST" 22 > /dev/null 2>&1 && exit 0
+            sleep 5
+          done
+          echo '::error::The server does not answer through the VPN.'
+          exit 1
+
+      - name: Upload the release and publish it
+        run: |
+          tr -d '\r' <<< "$ENV_FILE" > .env
+          tar -rf release.tar .env
+          echo "$SSH_KNOWN_HOSTS" > known_hosts
+
+          # The release has passwords, so it must never land inside the public folder.
+          release="$DEPLOY_BASE/integrando-$ENVIRONMENT/releases/$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          gzip -c release.tar | SSHPASS="$SERVER_PASSWORD" sshpass -e ssh \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o LogLevel=ERROR -o ServerAliveInterval=15 \
+            "$SSH_USER@$SSH_HOST" \
+            "[ -d '$DEPLOY_BASE/public_html' ] || { echo 'DEPLOY_BASE is not the folder that contains public_html.'; exit 1; }
+            umask 077 && mkdir -p '$release' && tar -xzf - -C '$release' && '$release/deploy/publish.sh'"
+
+      - name: Disconnect from the VPN
+        if: always()
+        run: sudo pkill openconnect || true
