@@ -130,13 +130,19 @@ grep -qix "x-release: ${release##*/}" <<< "$page" || fail "The site does not loa
 [ "$(status "$url/")" = 200 ] || fail "The home page of the new version answers $(status "$url/")."
 
 [[ $page =~ build/assets/[^\"]+\.js && $(status "$url/${BASH_REMATCH[0]}") = 200 ]] || fail "The browser can't load the built files."
+built_file=$url/${BASH_REMATCH[0]}
 
 for private in "$url"/{.env,artisan,vendor/autoload.php,storage/logs/deploy.log} "$origin/${app##*/}/current/.env"; do
-    [ "$(status "$private")" != 200 ] || fail "A private file can be opened in a browser."
+    answer=$(status "$private")
+    [[ $answer = 40[34] ]] || fail "The server does not refuse a private file. It answers $answer."
 done
 
 trap - EXIT
 say "The new version is running."
+
+if [ "$environment" = staging ] && ! grep -qi '^x-robots-tag: noindex' <<< "$(curl -sI -m 20 "$built_file" || true)"; then
+    say "::warning::The server did not send the header of .htaccess, so search engines may list the files of staging."
+fi
 
 find "$public/build" -type f -mtime +30 -delete
 # The names start with the time, and a newer release may be waiting for this deploy to end.
@@ -153,3 +159,19 @@ add_task() {
     grep -qxF "$task" <<< "$tasks" || printf '%s\n' ${tasks:+"$tasks"} "$task" | crontab -
 }
 add_task || say "::warning::The server did not confirm the scheduled task, so emails may stay in the queue."
+
+# The log has lines such as "[2026-12-04 10:30:01] ...", in the time zone of the site.
+# The current minute does not count, because its line may still be missing.
+count_minutes_with_task() {
+    cut -c 2-17 "$app"/storage/logs/schedule-*.log | sort -u | grep -cxFf <("$release/php" -r '
+        date_default_timezone_set($argv[1]);
+        $now = time();
+        foreach (range(1, 60) as $minute) { echo date("Y-m-d H:i\n", $now - $minute * 60); }
+    ' "$(config app.timezone)")
+}
+if [ -n "$previous" ]; then
+    minutes=$(count_minutes_with_task || true)
+    warning=
+    [ "$minutes" = 60 ] || warning=::warning::
+    say "${warning}The scheduled task ran in $minutes of the last 60 minutes."
+fi

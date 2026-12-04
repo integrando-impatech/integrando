@@ -23,3 +23,8 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Search engines ignore staging. Laravel marks its pages, and this marks the files that Apache sends by itself.
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow" "expr=%{REQUEST_URI} =~ m#^/staging/#"
+</IfModule>
