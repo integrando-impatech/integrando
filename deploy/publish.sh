@@ -101,9 +101,15 @@ public=$site/public_html${url#"$origin"}
 
 [ "$(config app.env)" = "$environment" ] || fail "APP_ENV in ENV_FILE is not $environment."
 [ -z "$(config app.debug)" ] || fail "APP_DEBUG in ENV_FILE is not false. Error pages would show passwords."
-[ "$environment" = production ] || [ -n "$(config database.connections.mysql.prefix)" ] \
-    || fail "ENV_FILE has no DB_PREFIX. Staging would use the tables of the live site."
-if [ -e "$public/index.html" ] || { [ -e "$public/index.php" ] && ! grep -qF "'$app/releases/" "$public/index.php"; }; then
+prefix=$(config database.connections.mysql.prefix)
+if [ "$environment" = production ]; then
+    [ -z "$prefix" ] || fail "ENV_FILE has a DB_PREFIX. The live site would use the tables of staging."
+else
+    [ -n "$prefix" ] || fail "ENV_FILE has no DB_PREFIX. Staging would use the tables of the live site."
+fi
+# A site may have only an .htaccess here that sends every address to another folder.
+if [ -e "$public/index.html" ] \
+    || { [[ -e $public/index.php || -e $public/.htaccess ]] && ! grep -qsF "'$app/releases/" "$public/index.php"; }; then
     fail "The public folder has another site. Move its files away first."
 fi
 
@@ -140,8 +146,10 @@ for other in "$app/releases"/*; do
     fi
 done
 
-task="* * * * * cd $app/current && ./php artisan schedule:run > /dev/null 2>&1"
-tasks=$(crontab -l || true)
-if ! grep -qxF "$task" <<< "$tasks" && ! printf '%s\n' ${tasks:+"$tasks"} "$task" | crontab -; then
-    say "::warning::The server refused the scheduled task, so emails stay in the queue."
-fi
+add_task() {
+    local tasks task="* * * * * cd $app/current && ./php artisan schedule:run > /dev/null 2>&1"
+    # The list has the tasks of both sites, so only a list that is really empty may be written from zero.
+    tasks=$(crontab -l) || [[ $(crontab -l 2>&1) == *"no crontab for"* ]] || return 1
+    grep -qxF "$task" <<< "$tasks" || printf '%s\n' ${tasks:+"$tasks"} "$task" | crontab -
+}
+add_task || say "::warning::The server did not confirm the scheduled task, so emails may stay in the queue."
